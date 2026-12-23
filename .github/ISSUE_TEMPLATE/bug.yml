@@ -1,0 +1,16 @@
+name: Report a problem
+description: The prompt, the install or the site did not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Any language is fine. Please say which character and background you picked.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version and operating system
+      placeholder: "claude --version, Windows 11"

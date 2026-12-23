@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude CLI Closet</title>
+<meta name="description" content="Dress up your Claude Code start screen. Pick a pixel character and an animated background, copy the prompt, paste it into Claude Code.">
+<link rel="canonical" href="https://elliott-json-park.github.io/claude-cli-closet/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elliott-json-park.github.io/claude-cli-closet/">
+<meta property="og:title" content="Claude CLI Closet">
+<meta property="og:description" content="27 pixel characters and 21 animated backgrounds for your Claude Code start screen.">
+<meta property="og:image" content="https://elliott-json-park.github.io/claude-cli-closet/docs/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="docs/icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
+<style>
+:root {
+  --table: #d5dfe8;      /* light table */
+  --table-lit: #eef3f7;
+  --ink: #16202b;
+  --ink-soft: #4a5a6b;
+  --line: #93a5b6;
+  --term: #0c0c0c;       /* Windows Terminal background */
+  --pick: #1747e0;
+  --pixel: Galmuri11, 'DungGeunMo', 'Malgun Gothic', sans-serif;
+  --body: 'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--table); color: var(--ink); font: 16px/1.55 var(--body); }
+:lang(ko) { word-break: keep-all; }
+:lang(ja) { word-break: auto-phrase; --body: 'Pretendard JP Variable', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif; }
+:lang(zh) { --body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; --pixel: var(--body); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; }
+h1 { font: 700 28px/1.3 var(--pixel); }
+h2 { font: 700 18px/1.4 var(--pixel); }
+
+/* Left: the look being tried on */
+.look { min-width: 0; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+header p { color: var(--ink-soft); font-size: 15px; }
+h1 b { color: var(--pick); }
+header { position: relative; padding-right: 250px; }
+.tools { position: absolute; right: 0; top: 0; display: flex; gap: 6px; }
+.idea { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 11px; border: 1px solid var(--line); background: var(--table-lit); color: var(--ink); font-size: 15px; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.idea svg { width: 20px; height: 20px; }
+.idea:hover { background: #fff; }
+.gear { width: 44px; height: 44px; padding: 10px; border: 0; background: none; color: var(--ink); }
+.gear svg { display: block; width: 24px; height: 24px; }
+.gear:hover, .gear[aria-expanded=true] { background: #fff; }
+.menu { position: absolute; right: 0; top: 48px; z-index: 20; min-width: 190px; padding: 12px 6px 6px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(22 32 43 / .22); }
+.menu p { padding: 0 12px 6px; font-size: 14px; font-weight: 600; }
+.menu button { display: flex; justify-content: space-between; width: 100%; padding: 9px 12px; border: 0; background: none; text-align: left; font-family: 'Pretendard Variable', 'Pretendard JP Variable', 'Microsoft YaHei', 'PingFang SC', sans-serif; }
+.menu button:hover { background: #dbe5fb; }
+.menu button[aria-checked=true] { color: var(--pick); font-weight: 650; }
+.menu button[aria-checked=true]::after { content: '✓'; }
+footer { font-size: 14px; color: var(--ink-soft); }
+footer a { color: var(--ink); text-underline-offset: 3px; }
+/* Same 1699:820 shape as a real terminal window */
+.term { background: var(--term); overflow: hidden; border-radius: 6px; aspect-ratio: 1699 / 820; }
+.term canvas { display: block; width: 100%; height: 100%; }
+.greet { display: flex; align-items: center; gap: 10px; }
+.greet label { flex: none; font-size: 15px; font-weight: 600; }
+.greet input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line); background: #fff; }
+.btn { flex: none; height: 44px; padding: 0 16px; border: 1px solid var(--line); background: var(--table-lit); }
+.btn:hover { background: #fff; }
+.btn.main { background: var(--pick); border-color: var(--pick); color: #fff; font-weight: 650; min-width: 148px; }
+.btn.main:hover { background: #0f36b5; }
+.btn.main.done { background: #17734a; border-color: #17734a; } /* the current look is on the clipboard */
+.btn.main.done:hover { background: #115c3a; }
+.btn:active { transform: translateY(1px); }
+.do { display: flex; align-items: center; gap: 10px; }
+.do p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+.do p b { color: var(--ink); font-weight: 650; }
+.sets h2 { margin-bottom: 10px; }
+.sets .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sets .tile { background: var(--table-lit); }
+
+/* Right: the closet. Each tab names what is being worn */
+.rack { min-width: 0; background: var(--table-lit); }
+.tabs { display: flex; background: var(--table); }
+.tab { flex: 1; min-width: 0; padding: 12px 18px 11px; border: 0; background: #c2cfdb; text-align: left; }
+.tab b { display: block; font: 700 20px/1.35 var(--pixel); }
+.tab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #3d4c5c; }
+.tab:hover { background: #cfdae4; }
+.tab[aria-selected=true] { background: var(--table-lit); }
+.tab[aria-selected=true] span { color: var(--pick); font-weight: 600; }
+.tab:focus-visible { outline-offset: -4px; }
+.panel { padding: 16px; }
+.grid { display: grid; gap: 10px; }
+#arts .grid { grid-template-columns: repeat(auto-fill, minmax(114px, 1fr)); }
+#bgs .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.tile { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; text-align: left; background: #fff; }
+.pic { display: block; background: var(--term); padding: 7px; }
+.tile canvas { display: block; width: 100%; height: auto; }
+#arts .pic { padding: 12px 2px 10px; }
+#arts canvas { width: 110px; margin: 0 auto; image-rendering: pixelated; }
+.name { flex: 1; padding: 7px 9px 8px; font-size: 14px; font-weight: 550; line-height: 1.4; }
+.tile:hover .name { background: #dbe5fb; }
+.tile[aria-pressed=true] { outline: 4px solid var(--pick); outline-offset: 0; }
+.tile[aria-pressed=true] .name { background: var(--pick); color: #fff; }
+.tile:focus-visible { outline: 4px solid var(--ink); outline-offset: 1px; }
+
+dialog { margin: auto; width: min(860px, calc(100vw - 32px)); border: 0; padding: 20px; background: var(--table-lit); color: var(--ink); }
+dialog::backdrop { background: rgb(22 32 43 / .6); }
+dialog h2 { font-size: 22px; margin-bottom: 4px; }
+dialog p { color: var(--ink-soft); font-size: 15px; margin-bottom: 12px; }
+dialog textarea { width: 100%; height: min(56vh, 520px); padding: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 13px/1.5 'Cascadia Mono', Consolas, 'Malgun Gothic', monospace; resize: vertical; }
+dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* Wide: preview and closet stay side by side, only the closet scrolls */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .app { display: grid; height: 100dvh; grid-template-columns: min(calc((100dvh - 214px) * 2.072 + 48px), 62vw) minmax(0, 1fr); }
+  .look { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px; overflow-y: auto; }
+  .look > * { flex: none; }
+  .sets { margin-top: 10px; }
+  .rack { display: flex; flex-direction: column; min-height: 0; }
+  .panel { flex: 1; min-height: 0; overflow-y: auto; }
+}
+/* Narrow: preview and tabs stick to the top, the copy button to the bottom */
+@media not all and (min-width: 1000px) and (min-height: 560px) {
+  .look { display: contents; }
+  .app { padding-bottom: 130px; }
+  header, .greet, .sets, footer { margin: 0 14px; }
+  header { padding: 16px 104px 10px 0; }
+  .tools { top: 12px; }
+  .idea { width: 44px; padding: 0 11px; }
+  .idea span { display: none; }
+  .menu { top: 58px; }
+  footer { margin-bottom: 18px; }
+  .stage { position: sticky; top: 0; z-index: 5; padding: 0 14px 10px; background: var(--table); }
+  .term { max-width: calc(48vh * 2.072); margin: 0 auto; }
+  .greet { margin-bottom: 16px; }
+  .do { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex-wrap: wrap; padding: 10px 14px 12px; background: var(--table-lit); box-shadow: 0 -1px 0 var(--line); }
+  .do p { flex-basis: 100%; font-size: 14px; }
+  .do .btn { flex: 1 0 auto; min-width: 0; padding: 0 8px; white-space: nowrap; }
+  .sets { margin-bottom: 20px; }
+  .tabs { position: sticky; top: var(--stage-h, 200px); z-index: 4; }
+}
+@media (max-width: 620px) {
+  h1 { font-size: 24px; }
+  .do .btn { font-size: 15px; }
+  .sets .grid { display: flex; overflow-x: auto; padding: 4px 4px 8px; margin: -4px; }
+  .sets .tile { flex: 0 0 176px; }
+  #arts .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #arts canvas { width: 88px; }
+  #bgs .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .panel { padding: 14px; }
+  .name { font-size: 13px; padding: 6px 7px 7px; }
+}
+@media (max-height: 559px) { .stage, .tabs { position: static; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="look">
+    <header>
+      <h1 aria-label="Claude CLI Closet"><b>C</b>laude <b>C</b>LI <b>C</b>loset</h1>
+      <p data-t="sub">Dress up your Claude Code start screen.</p>
+      <div class="tools">
+      <a class="idea" id="idea" href="https://github.com/elliott-json-park/claude-cli-closet/issues/new?template=idea.yml" target="_blank" rel="noopener" data-label="idea" aria-label="Suggest an idea">
+        <svg viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h6v1h2v2h1v6h-1v2h-2v2H7v-2H5v-2H4V4h1V2h2zM7 3v1H6v6h1v2h2V9H8V8h4v1h-1v3h2v-2h1V4h-1V3zM7 15h6v2H7zM8 18h4v1H8z"/></svg>
+        <span data-t="idea">Suggest an idea</span>
+      </a>
+      <button class="gear" id="gear" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" data-label="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4v3h2v1h1V4h1V3h1v1h1v1h1v1h-1v1h-1v1h1v2h3v4h-3v2h-1v1h1v1h1v1h-1v1h-1v1h-1v-1h-1v-1h-1v1h-2v3h-4v-3H8v-1H7v1H6v1H5v-1H4v-1H3v-1h1v-1h1v-1H4v-2H1v-4h3V8h1V7H4V6H3V5h1V4h1V3h1v1h1v1h1V4h2zM10 8v1H9v1H8v4h1v1h1v1h4v-1h1v-1h1v-4h-1V9h-1V8z"/></svg>
+      </button>
+      </div>
+      <div class="menu" id="menu" role="menu" aria-labelledby="langt" hidden><p id="langt" data-t="language">Language</p></div>
+    </header>
+    <div class="stage" id="stage"><div class="term"><canvas id="live" role="img" data-label="screen" aria-label="Start screen preview"></canvas></div></div>
+    <div class="greet">
+      <label for="hi" data-t="greeting">Greeting</label>
+      <input id="hi" maxlength="40" autocomplete="off">
+      <button class="btn" id="hi0" hidden data-t="reset">Reset greeting</button>
+    </div>
+    <div class="do">
+      <p id="now" role="status"></p>
+      <button class="btn" id="random" data-t="random">Random</button>
+      <button class="btn" id="view" data-t="view">View prompt</button>
+      <button class="btn main" id="copy">Copy prompt</button>
+    </div>
+    <section class="sets" aria-labelledby="setst"><h2 id="setst" data-t="sets">Ready-made looks</h2><div class="grid" id="sets"></div></section>
+    <footer><span data-t="needs">For Claude Code in the terminal, version 2.1.287 or later.</span> <span data-t="fan">Unofficial fan project, not affiliated with Anthropic.</span> <a href="https://github.com/elliott-json-park/claude-cli-closet" data-t="source">Source on GitHub</a></footer>
+  </div>
+  <main class="rack">
+    <div class="tabs" role="tablist" data-label="tabs" aria-label="What to pick">
+      <button class="tab" role="tab" id="tab-arts" aria-controls="arts"><b data-t="arts">Characters</b><span id="wornArt"></span></button>
+      <button class="tab" role="tab" id="tab-bgs" aria-controls="bgs"><b data-t="bgs">Backgrounds</b><span id="wornBg"></span></button>
+    </div>
+    <div class="panel" role="tabpanel" id="arts" aria-labelledby="tab-arts"><div class="grid"></div></div>
+    <div class="panel" role="tabpanel" id="bgs" aria-labelledby="tab-bgs"><div class="grid"></div></div>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+  <h2 id="dlgt" data-t="prompt">Prompt</h2>
+  <p data-t="how">Copy all of it and paste it into Claude Code. When the install finishes, type /reload-plugins.</p>
+  <textarea id="text" readonly spellcheck="false" aria-labelledby="dlgt"></textarea>
+  <div class="row"><button class="btn" id="close" data-t="close">Close</button><button class="btn main" id="copy2">Copy prompt</button></div>
+</dialog>
+
+<script id="core">
+const DEF = 0x01000000 // terminal default colour
+const R = n => Math.floor(Math.random() * n)
+const pick = a => a[R(a.length)]
+const many = (n, f) => Array.from({ length: Math.floor(n) }, (_, i) => f(i))
+// One cell holds two pixels, upper and lower (null = empty)
+const duo = (put, x, y, a, b) => a == null ? b == null || put(x, y, '▄', b) : put(x, y, '▀', a, b ?? DEF)
+const halves = ([c, f, b]) => c === '▀' ? [f, b] : c === '▄' ? [b, f] : c === '█' ? [f, f] : [b, b]
+
+// A pixel board for scenery. Particles (spark) only land on empty cells
+const board = (w, h) => {
+  const p = many(h * 2, () => Array(w).fill(null))
+  const b = {
+    clear: () => p.forEach(r => r.fill(null)),
+    dot(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (p[y] && x >= 0 && x < w) p[y][x] = c },
+    rect(x, y, n, m, c) { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) b.dot(x + i, y + j, c) },
+    disc(cx, cy, r, c) { for (let y = Math.ceil(cy - r); y <= cy + r; y++) for (let x = Math.ceil(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= (r + 0.3) ** 2) b.dot(x, y, c) },
+    stamp(x, y, rows, pal) { rows.forEach((r, j) => [...r].forEach((k, i) => { if (pal[k] != null) b.dot(x + i, y + j, pal[k]) })) },
+    flush(put) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) duo(put, x, y, p[y * 2][x], p[y * 2 + 1][x]) },
+    spark(put, x, y, c, f) { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && x < w && y >= 0 && y < h && p[y * 2][x] == null && p[y * 2 + 1][x] == null) put(x, y, c, f) },
+  }
+  return b
+}
+// Is there room for big scenery? In a narrow window it would run into the text
+const roomy = w => w < 48 || w > 80
+
+// The character at tick t. anim = [period, [from, to, [[row, col, chars]...]]...]. During bob = [period, from, to] it floats up one pixel
+function poseAt(pixels, anim, bob, t) {
+  const g = pixels.map(r => [...r])
+  for (const [n, ...steps] of anim)
+    for (const [from, to, patches] of steps)
+      if (t % n >= from && t % n < to)
+        for (const [y, x, s] of patches) [...s].forEach((c, i) => { g[y][x + i] = c })
+  if (bob && t % bob[0] >= bob[1] && t % bob[0] < bob[2]) g.push(g.shift().fill('.'))
+  return g
+}
+
+function makeScene(w, h, background, sprite, palette, artX, anim = [], bob = null) {
+  const draw = background(w, h)
+  let t = 0
+  const frame = () => {
+    const g = many(h, () => many(w, () => [' ', DEF, DEF]))
+    const pixels = poseAt(sprite, anim, bob, t)
+    draw(t++, (x, y, c, f, b = DEF) => {
+      x = Math.floor(x); y = Math.floor(y)
+      if (g[y]?.[x]) g[y][x] = [c, f, b]
+    })
+    for (let y = 0; y < pixels.length; y += 2)
+      for (let x = 0; x < pixels[y].length; x++) {
+        const a = palette[pixels[y][x]], b = palette[pixels[y + 1][x]]
+        const cell = g[y / 2]?.[x + artX]
+        if (!cell || (a == null && b == null)) continue
+        const [up, down] = halves(cell)
+        g[y / 2][x + artX] = a == null ? ['▄', b, up] : ['▀', a, b ?? down]
+      }
+    return g
+  }
+  for (let i = 0; i < 80; i++) frame() // warm up, so the first frame is already full
+  return frame
+}
+</script>
+<script>
+// Every piece of text on the page, in five languages. English is the default.
+const LANGS = { en: 'English', ko: '한국어', ja: '日本語', zh: '简体中文', es: 'Español' }
+const TEXT = {
+  en: {
+    sub: 'Dress up your Claude Code start screen.',
+    greeting: 'Greeting', reset: 'Reset greeting', random: 'Random', view: 'View prompt', copy: 'Copy prompt', done: '✓ Copied',
+    first: 'Click a character or background and its prompt is copied. Arrow keys browse without copying.',
+    copied: 'Copied. Paste it into Claude Code, then type {cmd} once it finishes.',
+    fresh: 'This look is not copied yet.', blocked: 'Your browser blocked copying. Open "View prompt" and copy it there.',
+    sets: 'Ready-made looks', arts: 'Characters', bgs: 'Backgrounds', tabs: 'What to pick', screen: 'Start screen preview',
+    prompt: 'Prompt', how: 'Copy all of it and paste it into Claude Code. When the install finishes, type /reload-plugins.', close: 'Close',
+    idea: 'Suggest an idea', settings: 'Settings', language: 'Language', needs: 'For Claude Code in the terminal, version 2.1.287 or later.', fan: 'Unofficial fan project, not affiliated with Anthropic.', source: 'Source on GitHub',
+  },
+  ko: {
+    sub: 'Claude Code 시작 화면에 캐릭터와 배경을 입혀 보세요.',
+    greeting: '인사말', reset: '기본 인사말로', random: '무작위', view: '프롬프트 보기', copy: '프롬프트 복사', done: '✓ 복사했어요',
+    first: '캐릭터나 배경을 누르면 프롬프트가 바로 복사돼요. 방향키로 넘겨 볼 수도 있어요.',
+    copied: '복사했어요. Claude Code에 붙여넣고, 설치가 끝나면 {cmd}를 입력하세요.',
+    fresh: '이 조합은 아직 복사하지 않았어요.', blocked: '브라우저가 자동 복사를 막았어요. "프롬프트 보기"에서 직접 복사해 주세요.',
+    sets: '추천 조합', arts: '캐릭터', bgs: '배경', tabs: '고를 것', screen: '시작 화면 미리보기',
+    prompt: '프롬프트', how: '전체를 복사해 Claude Code 입력창에 붙여넣으세요. 설치가 끝나면 /reload-plugins를 입력합니다.', close: '닫기',
+    idea: '아이디어 제보', settings: '설정', language: '언어', needs: '터미널에서 쓰는 Claude Code 2.1.287 이상에서 작동해요.', fan: 'Anthropic과 관련 없는 비공식 팬 프로젝트입니다.', source: 'GitHub에서 소스 보기',
+  },
+  ja: {
+    sub: 'Claude Codeの起動画面を着せ替えましょう。',
+    greeting: 'あいさつ', reset: '元のあいさつに戻す', random: 'ランダム', view: 'プロンプトを見る', copy: 'プロンプトをコピー', done: '✓ コピーしました',
+    first: 'キャラクターや背景をクリックすると、プロンプトがコピーされます。矢印キーならコピーせずに見て回れます。',
+    copied: 'コピーしました。Claude Codeに貼り付け、インストールが終わったら {cmd} と入力してください。',
+    fresh: 'この組み合わせはまだコピーしていません。', blocked: 'ブラウザがコピーをブロックしました。「プロンプトを見る」からコピーしてください。',
+    sets: 'おすすめの組み合わせ', arts: 'キャラクター', bgs: '背景', tabs: '選ぶもの', screen: '起動画面のプレビュー',
+    prompt: 'プロンプト', how: 'すべてコピーして、Claude Codeに貼り付けてください。インストールが終わったら /reload-plugins と入力します。', close: '閉じる',
+    idea: 'アイデアを送る', settings: '設定', language: '言語', needs: 'ターミナル版のClaude Code 2.1.287以降で動作します。', fan: 'Anthropicとは関係のない非公式のファンプロジェクトです。', source: 'GitHubでソースを見る',
+  },
+  zh: {
+    sub: '给 Claude Code 的启动画面换装。',
+    greeting: '问候语', reset: '恢复默认', random: '随机', view: '查看提示词', copy: '复制提示词', done: '✓ 已复制',
+    first: '点击角色或背景即可复制对应的提示词。用方向键浏览时不会复制。',
+    copied: '已复制。请粘贴到 Claude Code，安装完成后输入 {cmd}。',
+    fresh: '这个搭配还没有复制。', blocked: '浏览器阻止了复制。请打开“查看提示词”手动复制。',
+    sets: '推荐搭配', arts: '角色', bgs: '背景', tabs: '选择内容', screen: '启动画面预览',
+    prompt: '提示词', how: '复制全部内容并粘贴到 Claude Code。安装完成后输入 /reload-plugins。', close: '关闭',
+    idea: '提个建议', settings: '设置', language: '语言', needs: '适用于终端版 Claude Code 2.1.287 及以上版本。', fan: '非官方粉丝项目，与 Anthropic 无关。', source: '在 GitHub 查看源码',
+  },
+  es: {
+    sub: 'Viste la pantalla de inicio de Claude Code.',
+    greeting: 'Saludo', reset: 'Restablecer saludo', random: 'Al azar', view: 'Ver prompt', copy: 'Copiar prompt', done: '✓ Copiado',
+    first: 'Haz clic en un personaje o un fondo y se copia su prompt. Con las flechas puedes explorar sin copiar.',
+    copied: 'Copiado. Pégalo en Claude Code y, cuando termine, escribe {cmd}.',
+    fresh: 'Esta combinación aún no está copiada.', blocked: 'El navegador bloqueó la copia. Abre "Ver prompt" y cópialo desde ahí.',
+    sets: 'Combinaciones sugeridas', arts: 'Personajes', bgs: 'Fondos', tabs: 'Qué elegir', screen: 'Vista previa de la pantalla de inicio',
+    prompt: 'Prompt', how: 'Cópialo todo y pégalo en Claude Code. Cuando termine la instalación, escribe /reload-plugins.', close: 'Cerrar',
+    idea: 'Proponer una idea', settings: 'Ajustes', language: 'Idioma', needs: 'Para Claude Code en la terminal, versión 2.1.287 o posterior.', fan: 'Proyecto de fans no oficial, sin relación con Anthropic.', source: 'Código en GitHub',
+  },
+}
+// id: [en, ko, ja, zh, es]
+const NAMES = {
+  rudolph: ['Santa Hat Rudolph', '산타 모자 루돌프', 'サンタ帽のルドルフ', '圣诞帽鲁道夫', 'Rodolfo navideño'],
+  santa: ['Santa Claus', '산타클로스', 'サンタクロース', '圣诞老人', 'Papá Noel'],
+  elf: ['Little Elf', '꼬마 엘프', 'ちびエルフ', '小精灵', 'Pequeño elfo'],
+  tree: ['Christmas Tree', '크리스마스 트리', 'クリスマスツリー', '圣诞树', 'Árbol de Navidad'],
+  wizard: ['Grand Wizard', '대마법사', '大魔法使い', '大魔法师', 'Gran mago'],
+  witch: ['Little Witch', '꼬마 마녀', 'ちび魔女', '小女巫', 'Brujita'],
+  'ghost-sleep': ['Sleepy Ghost', '잠꾸러기 유령', 'ねぼすけおばけ', '瞌睡幽灵', 'Fantasma dormilón'],
+  'snow-classic': ['Snowman', '눈사람', '雪だるま', '雪人', 'Muñeco de nieve'],
+  alien: ['Little Alien', '꼬마 외계인', 'ちびエイリアン', '小外星人', 'Pequeño alien'],
+  'duck-ring': ['Duck Float', '오리 튜브', 'アヒルの浮き輪', '小鸭泳圈', 'Flotador de pato'],
+  avocado: ['Avocado', '아보카도', 'アボカド', '牛油果', 'Aguacate'],
+  toast: ['Butter Toast', '버터 토스트', 'バタートースト', '黄油吐司', 'Tostada con mantequilla'],
+  cactus: ['Potted Cactus', '선인장 화분', '鉢植えサボテン', '仙人掌盆栽', 'Cactus en maceta'],
+  octopus: ['Takoyaki Octopus', '타코야키 문어', 'たこ焼きダコ', '章鱼烧章鱼', 'Pulpo takoyaki'],
+  dino: ['Dino Pajamas', '공룡 잠옷', '恐竜パジャマ', '恐龙睡衣', 'Pijama de dinosaurio'],
+  shark: ['Shark Hood', '상어 탈', 'サメのかぶりもの', '鲨鱼头套', 'Capucha de tiburón'],
+  penguin: ['Scarf Penguin', '목도리 펭귄', 'マフラーペンギン', '围巾企鹅', 'Pingüino con bufanda'],
+  astronaut: ['Astronaut', '우주비행사', '宇宙飛行士', '宇航员', 'Astronauta'],
+  'fried-egg': ['Fried Egg', '계란프라이', '目玉焼き', '煎蛋', 'Huevo frito'],
+  box: ['Delivery Box', '택배 상자', '宅配便の箱', '快递箱', 'Caja de reparto'],
+  robot: ['Tin Robot', '깡통 로봇', 'ブリキのロボット', '铁皮机器人', 'Robot de hojalata'],
+  snail: ['Snail', '달팽이', 'カタツムリ', '蜗牛', 'Caracol'],
+  jellyfish: ['Jellyfish', '해파리', 'クラゲ', '水母', 'Medusa'],
+  fox: ['Little Fox', '꼬마 여우', 'こぎつね', '小狐狸', 'Zorrito'],
+  owl: ['Night Owl', '밤샘 부엉이', '夜ふかしフクロウ', '熬夜猫头鹰', 'Búho trasnochador'],
+  sheep: ['Fluffy Sheep', '뭉게뭉게 양', 'もこもこ羊', '蓬松小羊', 'Oveja esponjosa'],
+  ufo: ['UFO Pilot', 'UFO 조종사', 'UFOパイロット', 'UFO 驾驶员', 'Piloto de ovni'],
+  clawd: ['Original Clawd', '원래 클로드', '元のClawd', '原版 Clawd', 'Clawd original'],
+  none: ['No background', '배경 없음', '背景なし', '无背景', 'Sin fondo'],
+  snow: ['Snowfall', '함박눈', 'ぼたん雪', '鹅毛大雪', 'Nevada'],
+  'snow-cabin': ['Snowy Cabin', '눈 오는 오두막', '雪の山小屋', '雪中小屋', 'Cabaña nevada'],
+  blizzard: ['Blizzard', '눈보라', '吹雪', '暴风雪', 'Ventisca'],
+  rain: ['Pouring Rain', '장맛비', 'どしゃ降り', '倾盆大雨', 'Lluvia intensa'],
+  stars: ['Shooting Stars', '별똥별', '流れ星', '流星', 'Estrellas fugaces'],
+  'stars-moon': ['Crescent Night', '초승달 밤하늘', '三日月の夜空', '弯月夜空', 'Noche de luna'],
+  petals: ['Cherry Blossoms', '벚꽃잎', '桜吹雪', '樱花飘落', 'Cerezos en flor'],
+  leaves: ['Autumn Leaves', '단풍 낙엽', '紅葉', '秋日落叶', 'Hojas de otoño'],
+  fireflies: ['Firefly Forest', '반딧불이 숲', 'ホタルの森', '萤火虫森林', 'Bosque de luciérnagas'],
+  waves: ['Night Sea', '밤바다 파도', '夜の海', '夜海波涛', 'Mar nocturno'],
+  bonfire: ['Hellfire', '지옥불', '地獄の炎', '地狱火', 'Fuego infernal'],
+  lava: ['Molten Lava', '이글이글 용암', '煮えたぎる溶岩', '滚烫熔岩', 'Lava ardiente'],
+  fireworks: ['Fireworks', '불꽃놀이', '花火', '烟花', 'Fuegos artificiales'],
+  bats: ['Full Moon Bats', '보름달과 박쥐', '満月とコウモリ', '满月与蝙蝠', 'Luna y murciélagos'],
+  matrix: ['Code Rain', '매트릭스 비', 'コードの雨', '代码雨', 'Lluvia de código'],
+  coral: ['Coral Reef', '산호초 바닷속', 'サンゴ礁の海', '珊瑚海底', 'Arrecife de coral'],
+  saturn: ['Saturn Walk', '토성 산책', '土星さんぽ', '土星漫步', 'Paseo por Saturno'],
+  camp: ['Starry Camp', '별밤 캠핑', '星空キャンプ', '星空露营', 'Acampada estelar'],
+  desert: ['Desert Oasis', '사막 오아시스', '砂漠のオアシス', '沙漠绿洲', 'Oasis del desierto'],
+  'dino-land': ['Age of Dinosaurs', '공룡 시대', '恐竜時代', '恐龙时代', 'Era de dinosaurios'],
+  'xmas-village': ['Christmas Village', '크리스마스 마을', 'クリスマスの村', '圣诞小镇', 'Pueblo navideño'],
+}
+const nameOf = (item, lang) => NAMES[item.id][Object.keys(LANGS).indexOf(lang)]
+</script>
+<script>
+const BACKGROUNDS = [
+{ id: 'none', name: 'No background', src: (w, h) => () => {} },
+{ id: 'snow', name: 'Snowfall', src: (w, h) => {
+  const pile = Array(w).fill(0)
+  const mk = y => ({ x: R(w), y, c: pick('··*∗❅'), s: 1 + R(2), d: pick([-1, 1]) })
+  const flakes = many(w * 0.38, () => mk(R(h)))
+  return (t, put) => {
+    for (const f of flakes) {
+      if (t % f.s === 0) {
+        f.y++
+        if (R(4) === 0) f.x = (f.x + f.d + w) % w
+        if (f.y >= h - 1) { if (pile[f.x] < 3 && R(3) === 0) pile[f.x]++; Object.assign(f, mk(0)) }
+      }
+      put(f.x, f.y, f.c, f.c === '❅' ? 0xcfe6ff : 0xb8c4d4)
+    }
+    pile.forEach((p, x) => p && put(x, h - 1, ' ▁▂▃'[p], 0xdfe9f5))
+  }
+} },
+{ id: 'snow-cabin', name: 'Snowy Cabin', src: (w, h) => {
+  const b = board(w, h), X = w - 27
+  const PINE = ['...w...', '..wgg..', '..ggg..', '.wgggg.', '..gggg.', '.ggggw.', 'wgggggg', '...n...']
+  const CABIN = ['..........kk..', '....wwwwwwkk..', '...wwwwwwwwww.', '..wwwwwwwwwwww', '.wwwwwwwwwwwww', '..nnnnnnnnnnn.', '..nyynnddnyyn.', '..nyynnddnyyn.', '..nnnnnddnnnn.']
+  const pal = { w: 0xe8eff8, g: 0x2f7a55, n: 0x8a5a3a, k: 0x6a5a5a, d: 0x5a3626 }
+  const flakes = many(w * 0.32, () => ({ x: R(w), y: Math.random() * h, s: 0.1 + Math.random() * 0.2, p: R(40), c: pick('···**❅') }))
+  return (t, put) => {
+    b.clear()
+    for (let x = 0; x < w; x++) for (let y = x > 28 && Math.sin(x / 8) + Math.sin(x / 3.7) > 0.8 ? 15 : 16; y < 18; y++) b.dot(x, y, 0xe8eff8)
+    if (roomy(w)) {
+      b.stamp(X - 5, 8, PINE, pal); b.stamp(X + 19, 8, PINE, pal)
+      b.stamp(X + 4, 7, CABIN, { ...pal, y: t % 46 < 3 ? 0xf0b040 : 0xffd870 })
+    }
+    b.flush(put)
+    if (roomy(w)) for (let i = 0; i < 3; i++) { const a = (t / 7 + i * 1.1) % 3.3; b.spark(put, X + 15 + Math.sin(a * 2) * 1.2, 2.9 - a, 'o°·'[Math.min(2, Math.floor(a))], 0x8a94a4) }
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin((t + f.p) / 9) * 0.25
+      if (f.y >= h) { f.y = 0; f.x = R(w) }
+      b.spark(put, f.x, f.y, f.c, f.c === '·' ? 0x8f9db2 : 0xd4e4f8)
+    }
+  }
+} },
+{ id: 'blizzard', name: 'Blizzard', src: (w, h) => {
+  const flakes = many(w * 0.75, () => ({ x: R(w), y: Math.random() * h, s: 1.5 + Math.random() * 3 }))
+  return (t, put) => {
+    const gust = 1 + 0.5 * Math.sin(t / 14)
+    for (const f of flakes) {
+      f.x -= f.s * gust
+      f.y += 0.22
+      if (f.x < 0) { f.x += w; f.y = Math.random() * h }
+      if (f.y >= h) f.y = 0
+      put(f.x, f.y, f.s > 3.4 ? '─' : f.s > 2.4 ? '*' : '·', f.s > 3.4 ? 0x7f93ad : f.s > 2.4 ? 0xe4eefb : 0x9fb0c6)
+    }
+    for (let x = 0; x < w; x++) put(x, h - 1, '▂▃▄▅'[Math.floor(1.99 + 1.9 * Math.sin((x + t * 0.4) / 9))], 0xdfe9f5)
+  }
+} },
+{ id: 'rain', name: 'Pouring Rain', src: (w, h) => {
+  const drops = many(w * 0.6, () => ({ x: R(w), y: R(h), s: 1 + R(2) }))
+  const splash = []
+  return (t, put) => {
+    for (let x = 0; x < w; x++) put(x, h - 1, (x + (t >> 2)) % 7 < 3 ? '~' : '_', 0x2c5aa8)
+    for (const d of drops) {
+      put(d.x, d.y, d.s > 1 ? '│' : '╷', d.s > 1 ? 0x7fb4ee : 0x4a78b8)
+      d.y += d.s
+      if (d.y >= h - 1) { splash.push({ x: d.x, a: 0 }); d.y = 0; d.x = R(w) }
+    }
+    for (const s of splash) {
+      if (s.a < 2) put(s.x, h - 1, 'o', 0xbfe0ff)
+      else { put(s.x - 1, h - 1, '(', 0x7fb4ee); put(s.x + 1, h - 1, ')', 0x7fb4ee) }
+      s.a++
+    }
+    while (splash.length && splash[0].a > 4) splash.shift()
+  }
+} },
+{ id: 'stars', name: 'Shooting Stars', src: (w, h) => {
+  const stars = many(w * 0.4, () => ({ x: R(w), y: R(h), p: R(60), c: pick('···+✦') }))
+  const tail = [0xffffff, 0xfff0b0, 0xe8cf80, 0xb09a68, 0x7c6e58, 0x55506a, 0x3c3c56]
+  let m = null
+  return (t, put) => {
+    for (const s of stars) {
+      const v = Math.sin((t + s.p) / 7)
+      put(s.x, s.y, s.c, v > 0.5 ? 0xfff6d0 : v > -0.4 ? 0x9a9ac0 : 0x4a4a68)
+    }
+    if (!m && R(14) === 0) m = { x: 12 + R(w), y: 0 }
+    if (m) {
+      tail.forEach((f, i) => put(m.x + i * 2, m.y - i, i ? '╱' : '✦', f))
+      m.x -= 2; m.y++
+      if (m.y > h + 7) m = null
+    }
+  }
+} },
+{ id: 'stars-moon', name: 'Crescent Night', src: (w, h) => {
+  const b = board(w, h), X = w - 34
+  const stars = many(w * 0.3, () => ({ x: R(w), y: R(h - 1), p: R(60), c: pick('····+✦') }))
+  const DIP = [[0, 1], [4, 0], [7, 1], [10, 2], [11, 4], [16, 4], [16, 2]]
+  const tail = [0xffffff, 0xfff0b0, 0xd8c078, 0x9a8a60, 0x5e5848]
+  let m = null
+  return (t, put) => {
+    b.clear()
+    for (let x = 0; x < w; x++) {
+      const far = 16 - Math.max(0, 6 - Math.abs(x - w + 27) * 0.55, 4 - Math.abs(x - w + 15) * 0.5, 5 - Math.abs(x - w + 4) * 0.6)
+      for (let y = 10; y < 18; y++) if (y >= 16) b.dot(x, y, 0x2a3358); else if (y >= far) b.dot(x, y, 0x3a4678)
+    }
+    if (roomy(w)) { b.stamp(w - 13, 1, ['..yyy..', '.yyy...', 'yyy....', 'yyy....', 'yyy....', '.yyy..y', '..yyyy.'], { y: 0xffe9a8 }) }
+    b.flush(put)
+    for (const s of stars) { const v = Math.sin((t + s.p) / 12); b.spark(put, s.x, s.y, s.c, v > 0.5 ? 0xfff6d0 : v > -0.4 ? 0x8f8fb4 : 0x50506e) }
+    if (roomy(w)) DIP.forEach(([x, y], i) => b.spark(put, X + x, y, '✦', (t >> 3) % 12 === i ? 0xffffff : 0xa8c4ff))
+    if (!m && R(34) === 0) m = { x: 20 + R(w), y: 0 }
+    if (m) {
+      tail.forEach((f, i) => b.spark(put, m.x + i * 2, m.y - i, i ? '╱' : '✦', f))
+      m.x -= 2; m.y++
+      if (m.y > h + 5) m = null
+    }
+  }
+} },
+{ id: 'petals', name: 'Cherry Blossoms', src: (w, h) => {
+  const mk = y => ({ x: R(w + 10), y, c: pick(',•‧✿❀'), f: pick([0xffc4d8, 0xff9dbd, 0xffe3ec, 0xf47fa8]), p: R(20), s: 0.14 + Math.random() * 0.2 })
+  const petals = many(w * 0.45, () => mk(Math.random() * h))
+  const floor = Array(w).fill(0)
+  return (t, put) => {
+    floor.forEach((n, x) => n && put(x, h - 1, n > 1 ? '•' : '.', x % 3 ? 0xf0a0bc : 0xffd0e0))
+    for (const p of petals) {
+      p.y += p.s
+      p.x += Math.sin((t + p.p) / 6) * 0.6 - 0.25
+      if (p.y >= h - 1) {
+        const x = Math.floor(p.x)
+        if (x >= 0 && x < w && R(3) === 0) floor[x] = Math.min(2, floor[x] + 1)
+        Object.assign(p, mk(0))
+      }
+      put(p.x, p.y, p.c, p.f)
+    }
+  }
+} },
+{ id: 'leaves', name: 'Autumn Leaves', src: (w, h) => {
+  const cols = [0xe5532c, 0xf0902c, 0xf5c542, 0xb3452c, 0x9a6b32]
+  const mk = y => ({ x: R(w), y, c: pick('♠♣◆❦•'), f: pick(cols), p: R(30), s: 0.12 + Math.random() * 0.22 })
+  const leaves = many(w * 0.26, () => mk(Math.random() * h))
+  const floor = many(w, () => [pick(' .,♠♣◆'), pick(cols)])
+  return (t, put) => {
+    floor.forEach(([c, f], x) => put(x, h - 1, c, f))
+    for (const l of leaves) {
+      l.y += l.s
+      l.x += Math.cos((t + l.p) / 5) * 0.9
+      if (l.y >= h - 1) {
+        const x = Math.floor(l.x)
+        if (floor[x]) floor[x] = [l.c, l.f]
+        Object.assign(l, mk(0))
+      }
+      put(l.x, l.y, l.c, l.f)
+    }
+  }
+} },
+{ id: 'fireflies', name: 'Firefly Forest', src: (w, h) => {
+  const flies = many(w * 0.2, () => ({ x: R(w), y: Math.random() * (h - 1), a: Math.random() * 6, p: R(40) }))
+  const grass = many(w, () => [pick('|/\\,;'), pick([0x2f6b3f, 0x3f8a4a, 0x24523a])])
+  return (t, put) => {
+    grass.forEach(([c, f], x) => {
+      put(x, h - 1, c, f)
+      if (x % 5 === 2) put(x, h - 2, (t >> 4) % 2 ? '/' : '|', 0x24523a)
+    })
+    for (const f of flies) {
+      f.a += (Math.random() - 0.5) * 0.9
+      f.x = (f.x + Math.cos(f.a) * 0.4 + w) % w
+      f.y = Math.max(0, Math.min(h - 1.1, f.y + Math.sin(f.a) * 0.2))
+      const v = Math.sin((t + f.p) / 6)
+      put(f.x, f.y, v > 0.3 ? '●' : v > -0.3 ? '•' : '·', v > 0.3 ? 0xf4ff9a : v > -0.3 ? 0xb8cc55 : 0x5a6a35)
+    }
+  }
+} },
+{ id: 'waves', name: 'Night Sea', src: (w, h) => {
+  const stars = many(w * 0.15, () => [R(w), R(h - 4), R(40)])
+  const col = [0xd8f2ff, 0x6fb8ea, 0x3f7fd9, 0x2c5aa8, 0x24478a, 0x1c376c]
+  return (t, put) => {
+    for (const [x, y, p] of stars) put(x, y, '·', (t + p) % 40 < 8 ? 0xffffff : 0x7a7a9a)
+    for (let x = 0; x < w; x++) {
+      const top = 2 * h - 5 + 1.6 * Math.sin(x / 7 - t / 7) + 0.9 * Math.sin(x / 3.2 + t / 11)
+      const at = p => p < top ? null : col[Math.min(5, Math.floor(p - top))]
+      for (let y = 0; y < h; y++) duo(put, x, y, at(y * 2), at(y * 2 + 1))
+    }
+  }
+} },
+{ id: 'bonfire', name: 'Hellfire', src: (w, h) => {
+  const H2 = h * 2, heat = many(H2 + 1, () => Array(w).fill(0))
+  const col = [null, 0x3a1410, 0x6e1f14, 0xa8321a, 0xe0561c, 0xff8a2a, 0xffc040, 0xfff0a0]
+  const embers = many(w * 0.12, () => ({ x: R(w), y: R(h) }))
+  return (t, put) => {
+    for (let x = 0; x < w; x++) heat[H2][x] = 5 + 2.4 * Math.sin(x / 4 + t / 9) + R(3)
+    for (let y = 0; y < H2; y++) for (let x = 0; x < w; x++) heat[y][x] = Math.max(0, heat[y + 1][(x + R(3) - 1 + w) % w] - Math.random() * 1.7)
+    const at = (x, y) => col[Math.min(7, Math.floor(heat[y][x]))]
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) duo(put, x, y, at(x, y * 2), at(x, y * 2 + 1))
+    for (const e of embers) {
+      e.y -= 0.3; e.x += Math.random() - 0.5
+      if (e.y < 0) { e.y = h - 3; e.x = R(w) }
+      if (e.y < h - 3) put(e.x, e.y, '·', e.y < 2 ? 0x8a4a2a : 0xffa040)
+    }
+  }
+} },
+{ id: 'lava', name: 'Molten Lava', src: (w, h) => {
+  const b = board(w, h)
+  const col = [null, 0x8a2a1a, 0xd8481c, 0xff8a2a, 0xffc040, 0xfff0a0]
+  const heat = many(8, () => Array(w).fill(0))
+  const embers = many(w * 0.09, () => ({ x: R(w), y: Math.random() * h }))
+  return (t, put) => {
+    b.clear()
+    for (let x = 0; x < w; x++) heat[7][x] = 2.6 + 1.5 * Math.sin(x / 5 + t / 14) + Math.sin(x / 2.3 - t / 9)
+    for (let y = 0; y < 7; y++) for (let x = 0; x < w; x++) heat[y][x] = Math.max(0, heat[y + 1][(x + R(3) - 1 + w) % w] - 0.15 - Math.random() * 0.9)
+    for (let y = 0; y < 8; y++) for (let x = 0; x < w; x++) { const c = col[Math.min(5, Math.floor(heat[y][x]))]; if (c != null) b.dot(x, 9 + y, c) }
+    for (let x = 0; x < w; x++) { const v = Math.sin(x / 6 + t / 20) + Math.sin(x / 2.7 - t / 26); b.dot(x, 16, v > 0.7 ? 0xffc040 : 0xf06a24); b.dot(x, 17, v < -0.8 ? 0x7a2418 : 0xd8481c) }
+    b.flush(put)
+    for (const e of embers) {
+      e.y -= 0.14; e.x += (Math.random() - 0.5) * 0.5
+      if (e.y < 0) { e.y = h - 2; e.x = R(w) }
+      b.spark(put, e.x, e.y, '·', e.y < 3 ? 0x8a4a2a : 0xffa040)
+    }
+  }
+} },
+{ id: 'fireworks', name: 'Fireworks', src: (w, h) => {
+  const cols = [0xff6b5e, 0xf5c542, 0x8fdcf2, 0xb7a4f0, 0x8fd66b, 0xff9dbd]
+  const mk = () => ({ x: 4 + R(w - 8), y: 1 + R(h - 4), a: -(h + R(26)), f: pick(cols), n: 10 + 2 * R(4) })
+  const shots = many(w / 13, mk)
+  return (t, put) => {
+    for (const s of shots) {
+      s.a++
+      if (s.a < 0) {
+        put(s.x, s.y - s.a, '╷', 0xfff0b0); put(s.x, s.y - s.a + 1, '·', 0x8a7a5a)
+      } else if (s.a < 14) {
+        const r = 3.4 * (1 - Math.exp(-s.a / 3.5))
+        for (let k = 0; k < s.n; k++) {
+          const q = k / s.n * Math.PI * 2, sag = s.a * s.a * 0.006
+          put(s.x + Math.cos(q) * r * 2.1, s.y + Math.sin(q) * r + sag, s.a < 4 ? '✦' : s.a < 9 ? '*' : '·', s.a < 2 ? 0xffffff : s.f)
+          if (s.a > 2 && s.a < 9) put(s.x + Math.cos(q) * r, s.y + Math.sin(q) * r * 0.5, '·', s.f)
+        }
+      } else Object.assign(s, mk())
+    }
+  }
+} },
+{ id: 'bats', name: 'Full Moon Bats', src: (w, h) => {
+  const mx = Math.floor(w * 0.82), bats = many(w / 11, () => ({ x: R(w), y: R(h - 2), s: 0.4 + Math.random() * 0.5, p: R(9) }))
+  const graves = many(w / 9, i => [i * 9 + R(6), pick('†∩∩')])
+  return (t, put) => {
+    const at = (x, p) => (x - mx) ** 2 + (p - 6) ** 2 > 30 ? null : (x * 5 + p * 3) % 11 === 0 ? 0xe0c070 : 0xfbe9a8
+    for (let y = 0; y < h - 1; y++) for (let x = mx - 6; x <= mx + 6; x++) duo(put, x, y, at(x, y * 2), at(x, y * 2 + 1))
+    for (let x = 0; x < w; x++) put(x, h - 1, x % 4 ? '_' : ',', 0x4a5a4a)
+    for (const [x, c] of graves) put(x, h - 1, c, 0x9a9ab0)
+    for (const b of bats) {
+      b.x -= b.s
+      if (b.x < -3) { b.x = w; b.y = R(h - 2) }
+      const y = b.y + Math.round(Math.sin((t + b.p) / 5) * 0.8)
+      ;[...((t + b.p) >> 1) % 2 ? '^v^' : '-v-'].forEach((c, i) => put(b.x + i, y, c, 0xa878e0))
+    }
+  }
+} },
+{ id: 'matrix', name: 'Code Rain', src: (w, h) => {
+  const glyph = [...'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789']
+  const cols = many(w, () => ({ y: -R(20), s: 0.3 + Math.random() * 0.6, n: 3 + R(6), on: R(5) < 3 }))
+  const text = many(h, () => many(w, () => pick(glyph)))
+  const tint = [0xd8ffe0, 0x6cf08a, 0x3fc864, 0x2a9048, 0x1c6034, 0x143f26]
+  return (t, put) => {
+    text[R(h)][R(w)] = pick(glyph); text[R(h)][R(w)] = pick(glyph)
+    cols.forEach((c, x) => {
+      if (!c.on) return
+      c.y += c.s
+      for (let i = 0; i < c.n; i++) {
+        const y = Math.floor(c.y) - i
+        if (y >= 0 && y < h) put(x, y, text[y][x], tint[Math.min(5, i)])
+      }
+      if (c.y - c.n > h) { c.y = -R(10); c.n = 3 + R(6) }
+    })
+  }
+} },
+{ id: 'coral', name: 'Coral Reef', src: (w, h) => {
+  const b = board(w, h), X = w - 28
+  const FISH = [['a.aaa.', 'aaaaea', 'a.aaa.'], ['.aaa.a', 'aeaaaa', '.aaa.a']]
+  const CORAL = ['p..p..p', 'pp.p.pp', '.ppppp.', '..ppp..', '...p...', '...p...'], FAN = ['.ooooo.', 'ooooooo', 'ooooooo', '.ooooo.', '...o...', '...o...'], STAR = ['..y..', 'yyyyy', '.yyy.', '.y.y.']
+  const fish = many(roomy(w) ? 6 : 4, i => ({ x: R(w), y: [1, 13, 5, 0, 9, 12][i], v: (i % 2 ? 1 : -1) * (0.12 + Math.random() * 0.14), c: [0xffa83d, 0x6fc8f0, 0xffd84a, 0xff8fb8, 0x8fd6b0, 0xb79af0][i] }))
+  const weed = many(w / 9, i => ({ x: 28 + i * 9 + R(5), n: 3 + R(3) })).filter(k => k.x < w), bub = many(w / 7, () => ({ x: R(w), y: Math.random() * h, s: 0.05 + Math.random() * 0.08 }))
+  return (t, put) => {
+    b.clear()
+    for (const f of fish) { f.x += f.v; if (f.x > w + 2) f.x = -8; if (f.x < -8) f.x = w + 2; b.stamp(f.x, f.y, FISH[f.v > 0 ? 0 : 1], { a: f.c, e: 0x1a2433 }) }
+    for (const k of weed) for (let i = 0; i < k.n + (k.x > X ? 4 : 0); i++) b.dot(k.x + Math.round(Math.sin(t / 12 + i * 0.8 + k.x)), 15 - i, i % 2 ? 0x3f9a6a : 0x4fb47c)
+    if (roomy(w)) { b.stamp(X, 10, CORAL, { p: 0xff7f9a }); b.stamp(X + 14, 10, FAN, { o: 0xff9a5c }); b.stamp(X + 22, 13, STAR, { y: 0xffd84a }) }
+    for (let x = 0; x < w; x++) { b.dot(x, 16, x % 9 === 4 ? 0xc9a868 : 0xe4c88c); b.dot(x, 17, x % 7 === 2 ? 0xe4c88c : 0xc9a868) }
+    b.flush(put)
+    for (const k of bub) { k.y -= k.s; if (k.y < 0) { k.y = h - 1.1; k.x = R(w) } b.spark(put, k.x + Math.sin(t / 10 + k.s * 90) * 0.7, k.y, k.y > 5 ? '·' : k.y > 2 ? '°' : 'o', 0x8fd0f0) }
+  }
+} },
+{ id: 'saturn', name: 'Saturn Walk', src: (w, h) => {
+  const b = board(w, h), X = w - 17, stars = many(w * 0.24, () => [R(w), R(h - 1), R(80), pick('···+')])
+  const FLAG = ['srr..', 'srrrr', 'srr..', 's....', 's....'], craters = many(w / 8, () => [R(w), 2 + R(3)])
+  const ring = (front) => { for (let i = 0; i < 90; i++) { const q = i / 90 * Math.PI * 2, y = Math.sin(q); if ((y > 0) === front) { b.dot(X + Math.cos(q) * 11, 7 + y * 2.4 - Math.cos(q) * 1.6, 0xe8d0a0); b.dot(X + Math.cos(q) * 9.4, 7 + y * 1.9 - Math.cos(q) * 1.4, 0xb89868) } } }
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      const q = t / 40, mx = X + Math.cos(q) * 14, my = 7 + Math.sin(q) * 4.5
+      if (Math.sin(q) < 0) b.disc(mx, my, 1, 0xbfe6fa)
+      ring(false); b.disc(X, 7, 5, 0xf0a868); b.rect(X - 4, 5, 9, 1, 0xd98850); b.rect(X - 5, 8, 11, 1, 0xd98850); ring(true)
+      if (Math.sin(q) >= 0) b.disc(mx, my, 1, 0xbfe6fa)
+      b.stamp(w - 34, 11, FLAG, { s: 0xc4ccdc, r: 0xf0584a })
+    }
+    b.rect(0, 16, w, 2, 0x8a90a4); for (const [x, n] of craters) b.rect(x, 16 + n % 2, n, 1, 0x6a7088)
+    b.flush(put)
+    for (const [x, y, p, c] of stars) b.spark(put, x, y, c, (t + p) % 80 < 14 ? 0xffffff : 0x70708e)
+  }
+} },
+{ id: 'camp', name: 'Starry Camp', src: (w, h) => {
+  const b = board(w, h), X = w - 31, stars = many(w * 0.24, () => [R(w), R(h - 2), R(70), pick('···+')])
+  const TENT = ['.......a.......', '......aaa......', '.....aabaa.....', '....aabbbaa....', '...aabbbbbaa...', '..aabbbbbbbaa..', '.aabbbbbbbbbaa.', 'aabbbbbbbbbbbaa'], PINE = ['...g...', '..ggg..', '..ggg..', '.ggggg.', '..ggg..', '.ggggg.', '.ggggg.', 'ggggggg', '...n...', '...n...']
+  const FIRE = [['...f..', '..ff..', '..fyf.', '.fyyf.', '.fyyf.', 'nnnnnn'], ['..f...', '..ff..', '.fyf..', '.fyyf.', '.fyyf.', 'nnnnnn'], ['......', '..f.f.', '..fff.', '.fyyf.', '.fyyf.', 'nnnnnn']]
+  const sparks = many(4, i => ({ a: i * 8 }))
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      b.stamp(X - 1, 6, PINE, { g: 0x2f6b4a, n: 0x7a5236 }); b.stamp(X + 25, 6, PINE, { g: 0x2f6b4a, n: 0x7a5236 })
+      b.stamp(X + 4, 8, TENT, { a: 0xf0a03c, b: 0xffd890 }); b.rect(X + 10, 12, 3, 4, 0x8a5a30)
+      b.stamp(X + 20, 10, FIRE[(t >> 2) % 3], { f: 0xf0682c, y: 0xffd060, n: 0x8a5a3a })
+    }
+    for (let x = 0; x < w; x++) { b.dot(x, 16, x % 6 === 2 ? 0x4f8a50 : 0x3f7446); b.dot(x, 17, 0x33603a) }
+    b.flush(put)
+    if (roomy(w)) for (const s of sparks) { s.a = (s.a + 1) % 34; b.spark(put, X + 22.5 + Math.sin(s.a / 4) * 1.6, 4.8 - s.a / 7, '·', s.a < 18 ? 0xffb050 : 0x8a5a3a) }
+    for (const [x, y, p, c] of stars) b.spark(put, x, y, c, (t + p) % 70 < 12 ? 0xffffff : 0x74749a)
+  }
+} },
+{ id: 'desert', name: 'Desert Oasis', src: (w, h) => {
+  const b = board(w, h), X = w - 32, stars = many(w * 0.12, () => [R(w), R(5), R(70)])
+  const CAMEL = [['......cc.', '.c.c..ec.', 'ccccc.cc.', 'ccccccc..', 'ccccc....', 'c.c.c....', 'c.c.c....'], ['......cc.', '.c.c..ec.', 'ccccc.cc.', 'ccccccc..', 'ccccc....', '.c.cc....', 'c..c.....']]
+  const PALM = ['.gg.gg.', 'ggggggg', 'g.gng.g', '...n...', '...n...', '..n....', '..n....', '..n....']
+  let cx = w - 34, bx = w + 30
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      b.disc(X + 28, 3, 2.4, 0xffe9a8)
+      for (let i = 0; i < 11; i++) b.rect(X + 10 - i, 5 + i, i * 2 + 1, 1, 0xd8a04c); [[9, 8], [12, 10], [7, 11], [10, 13]].forEach(([x, y]) => b.rect(X + x, y, 2, 1, 0xb88238))
+      for (let i = 0; i < 8; i++) b.rect(X + 22 - i, 8 + i, i * 2 + 1, 1, 0xd8a04c); b.rect(X + 21, 11, 2, 1, 0xb88238)
+      b.stamp(X + 24, 8, PALM, { g: 0x4fa35a, n: 0x9a6a40 })
+    }
+    for (let x = 27; x < w; x++) { const y = 15 - Math.round(0.9 + 0.9 * Math.sin(x / 8)); for (let j = y; j < 16; j++) b.dot(x, j, 0xd9a860) }
+    b.rect(0, 16, w, 2, 0xe8bc74); for (let x = 0; x < w; x++) if ((x * 7) % 19 < 4) b.dot(x, 17, 0xd09c54)
+    if (roomy(w)) { cx += 0.045; if (cx > w) cx = w - 40; if (cx > w - 36) b.stamp(cx, 9, CAMEL[(t >> 3) % 2], { c: 0x7a4c30, e: 0xffe8c0 }) }
+    bx -= 0.4; if (bx < -60) bx = w + 40
+    const by = 13 - Math.round(Math.abs(Math.sin(t / 6)) * 1.4); b.stamp(bx, by, (t >> 2) % 2 ? ['.t.', 't.t', '.t.'] : ['t.t', '.t.', 't.t'], { t: 0x9a7440 })
+    b.flush(put)
+    for (const [x, y, p] of stars) b.spark(put, x, y, '·', (t + p) % 70 < 12 ? 0xffffff : 0x80748a)
+  }
+} },
+{ id: 'dino-land', name: 'Age of Dinosaurs', src: (w, h) => {
+  const b = board(w, h), X = w - 33
+  const LONG = [['.........gg.', '.........geg', '.........ggg', '.........g..', '........gg..', '..ggggg.gg..', '.gggggggg...', 'ggggggggg...', 'g.ggggggg...', '..g.g.g.g...'], ['............', '.........gg.', '.........geg', '.........ggg', '........gg..', '..ggggg.gg..', '.gggggggg...', 'ggggggggg...', 'g.ggggggg...', '..g.g.g.g...']]
+  const PALM = ['.ll.ll.', 'lllllll', 'l.lnl.l', '...n...', '...n...', '..n....', '..n....', '..n....', '..n....'], PTERO = [['p.....p', '.pp.pp.', '..ppp..'], ['.......', 'ppppppp', 'p.ppp.p']], ferns = many(w / 8, () => 27 + R(w - 27))
+  let px = w
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      for (let y = 5; y < 16; y++) { const n = 2 + (y - 5) * 0.8; b.rect(X + 25 - n, y, n * 2, 1, 0x7a5a54) }
+      b.rect(X + 23, 5, 4, 1, 0xff8a3a); [[24, 6], [24, 7], [25, 8], [25, 9], [26, 10]].forEach(([x, y], i) => b.dot(X + x, y, (t >> 3) % 5 === i ? 0xffd060 : 0xf0602c))
+      b.stamp(X, 6, LONG[t % 80 < 46 ? 0 : 1], { g: 0x5fa8b8, e: 0x1a2c34 }); b.stamp(X + 12, 7, PALM, { l: 0x5fb858, n: 0x9a6a40 })
+    }
+    for (const x of ferns) { b.dot(x, 15, 0x6fc860); b.dot(x + 2, 15, 0x6fc860); b.dot(x + 1, 14, 0x6fc860) }
+    b.rect(0, 16, w, 1, 0x5fae5a); b.rect(0, 17, w, 1, 0x4a8c4a)
+    px -= 0.22; if (px < -30) px = w + 20
+    b.stamp(px, 0 + Math.round(Math.sin(t / 14) * 0.5 + 0.5), PTERO[(t >> 3) % 2], { p: 0xd88a6a })
+    b.flush(put)
+    if (roomy(w)) for (let i = 0; i < 4; i++) { const a = (t / 60 + i / 4) % 1; b.spark(put, X + 25 + a * 5 + Math.sin(a * 9), 2 - a * 2.4, a < 0.4 ? 'o' : '°', 0x9a94a4) }
+  }
+} },
+{ id: 'xmas-village', name: 'Christmas Village', src: (w, h) => {
+  const b = board(w, h), X = w - 32, bulbs = [0xff6b5e, 0xffe08a, 0x7fd88a, 0x8fc8ff]
+  const HOUSE = ['....wwww....', '..wwwwwwww..', '.wwwwwwwwww.', 'wwwwwwwwwwww', '.aaaaaaaaaa.', '.ayyaaaayya.', '.ayyaddayya.', '.aaaaddaaaa.'], TREE = ['...y...', '...g...', '..ggg..', '..ggg..', '.ggggg.', '..ggg..', '.ggggg.', 'ggggggg', '...n...']
+  const SLEIGH = ['..........b...b', 'r.wr....bbb.bbb', 'rrrrr--bbbbbbb.', '.nnn...b.b.b.b.']
+  const flakes = many(w * 0.18, () => ({ x: R(w), y: Math.random() * h, s: 0.05 + Math.random() * 0.1, p: R(40) }))
+  let sx = -20
+  return (t, put) => {
+    b.clear()
+    sx += 0.2; if (sx > w + 60) sx = -20
+    b.stamp(sx, 0, SLEIGH, { r: 0xe5333c, w: 0xf6f6fa, b: 0xb07a4a, n: 0xf5c542, '-': 0xb8a890 })
+    if (roomy(w)) {
+      b.stamp(X, 8, HOUSE, { w: 0xf0f5fc, a: 0xc85a4a, y: 0xffd870, d: 0x6a3a2c }); b.stamp(X + 20, 8, HOUSE, { w: 0xf0f5fc, a: 0x4f8a9a, y: 0xffd870, d: 0x3a4a5a })
+      b.stamp(X + 12, 7, TREE, { y: 0xffe08a, g: 0x3a8a58, n: 0x8a5a3a }); [[15, 9], [14, 11], [16, 11], [17, 13], [13, 14], [16, 14]].forEach(([x, y], i) => b.dot(X + x, y, (i + (t >> 3)) % 3 ? bulbs[i % 4] : 0xffffff))
+      for (let i = 0; i < 5; i++) { b.dot(X + 1 + i * 2, 12, bulbs[(i + (t >> 4)) % 4]); b.dot(X + 21 + i * 2, 12, bulbs[(i + 2 + (t >> 4)) % 4]) }
+    }
+    for (let x = 0; x < w; x++) { if (x > 27 && x < w - 33 && Math.sin(x / 6) > 0.5) b.dot(x, 15, 0xe8eff8); b.dot(x, 16, 0xe8eff8); b.dot(x, 17, 0xe8eff8) }
+    b.flush(put)
+    for (const f of flakes) { f.y += f.s; f.x += Math.sin((t + f.p) / 10) * 0.15; if (f.y >= h) { f.y = 0; f.x = R(w) } b.spark(put, f.x, f.y, f.p % 3 ? '·' : '*', 0xc4d4e8) }
+  }
+} },
+]
+</script>
+<script>
+// Builds the mod source (register.tsx) and the prompt for the chosen look
+const hex = n => '0x' + n.toString(16).padStart(6, '0')
+function registerSource(art, bg, hi, core) {
+  return `// @ts-nocheck
+import type { Register } from 'claude-code'
+
+// Character: ${art.name} (one letter = one pixel, two rows = one terminal line)
+const PALETTE = { ${Object.entries(art.pal).map(([k, v]) => k + ': ' + hex(v)).join(', ')} }
+const PIXELS = [
+${art.px.map(r => `  '${r}',`).join('\n')}
+]
+// Motion: [period, [from tick, to tick, [[row, col, new letters], ...]], ...]
+const ANIM = [
+${(art.anim || []).map(a => '  ' + JSON.stringify(a) + ',').join('\n')}
+]
+const BOB = ${JSON.stringify(art.bob || null)}
+const GREETING = ${JSON.stringify(hi)}
+const GREETING_COLOR = '#${hex(art.color).slice(2)}'
+
+// Background: ${bg.name}
+const BACKGROUND = ${bg.src.toString()}
+
+// Drawing
+${core.trim()}
+
+const H = 9, ART_X = 2, TEXT_X = 26, TEXT_Y = 2, TEXT_H = 4
+const MIN_W = 48, MAX_W = 100, TICK_MS = 140
+const LIVE_ID = 'site:welcome'
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+function encode(g, r) {
+  const words = new Uint32Array((r.x1 - r.x0) * (r.y1 - r.y0) * 3)
+  let k = 0
+  for (let y = r.y0; y < r.y1; y++)
+    for (let x = r.x0; x < r.x1; x++) {
+      const [c, f, b] = g[y][x]
+      words[k++] = c.codePointAt(0); words[k++] = f; words[k++] = b
+    }
+  const bytes = new Uint8Array(words.buffer) // 12 bytes a cell, so always a multiple of 3
+  let out = ''
+  for (let i = 0; i < bytes.length; i += 3) {
+    const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]
+    out += B64[n >> 18] + B64[(n >> 12) & 63] + B64[(n >> 6) & 63] + B64[n & 63]
+  }
+  return out
+}
+
+// CJK and emoji take two cells
+const WIDE = /[\\u1100-\\u115f\\u2e80-\\ua4cf\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe30-\\ufe6f\\uff00-\\uff60\\u{1f300}-\\u{1faff}]/u
+const cellsOf = s => [...s].reduce((n, c) => n + (WIDE.test(c) ? 2 : 1), 0)
+
+let scene = null, sceneW = 0, regions = [], timer = null
+
+export const register: Register = on => {
+  on('ui.render', { component: 'Welcome' }, async ($, e, next) => {
+    if (e.surface !== 'terminal') return next(e)
+    const w = Math.min((e.viewport?.columns ?? 80) - 1, MAX_W)
+    if (w < MIN_W) return next(e)
+    if (!scene || sceneW !== w) {
+      scene = makeScene(w, H, BACKGROUND, PIXELS, PALETTE, ART_X, ANIM, BOB)
+      sceneW = w
+    }
+
+    const p = e.props
+    const info = [p.agent, p.model, p.plan].filter(Boolean).join(' · ')
+    const longest = Math.max(...['Claude Code v' + p.version, info, p.cwd || '', GREETING].map(cellsOf))
+    const textW = Math.min(longest + 2, w - TEXT_X)
+    const end = TEXT_X + textW
+    const left = { key: 'left', x0: 0, x1: TEXT_X, y0: 0, y1: H }
+    const top = { key: 'top', x0: TEXT_X, x1: w, y0: 0, y1: TEXT_Y }
+    const right = { key: 'right', x0: end, x1: w, y0: TEXT_Y, y1: TEXT_Y + TEXT_H }
+    const bottom = { key: 'bottom', x0: TEXT_X, x1: w, y0: TEXT_Y + TEXT_H, y1: H }
+    const g = scene()
+
+    // Only the live header moves. It stops when it leaves the screen and starts again when redrawn
+    if (p.isLive && e.requestId === LIVE_ID) {
+      regions = end < w ? [left, top, right, bottom] : [left, top, bottom]
+      if (!timer) {
+        let misses = 0
+        const mine = $.clock.every(TICK_MS, async () => {
+          const f = scene()
+          const res = await Promise.all(regions.map(r => $.ui.blit({ requestId: LIVE_ID, key: r.key, cells: encode(f, r) })))
+          misses = res.some(r => r.deny) ? misses + 1 : 0
+          if (misses > 8) {
+            mine.cancel()
+            if (timer === mine) timer = null
+          }
+        })
+        timer = mine
+      }
+    }
+
+    const { Box, Text, Raster } = $.ui.resolve(e)
+    const raster = r => <Raster key={r.key} columns={r.x1 - r.x0} rows={r.y1 - r.y0} cells={encode(g, r)} />
+    return (
+      <Box flexDirection="row">
+        {raster(left)}
+        <Box flexDirection="column" width={w - TEXT_X}>
+          {raster(top)}
+          <Box flexDirection="row">
+            <Box flexDirection="column" width={textW}>
+              <Text wrap="truncate-end">
+                <Text bold>Claude Code</Text>
+                <Text dimColor> v{p.version}</Text>
+              </Text>
+              <Text dimColor wrap="truncate-end">{info || ' '}</Text>
+              <Text dimColor wrap="truncate-end">{p.cwd || ' '}</Text>
+              <Text bold color={GREETING_COLOR} wrap="truncate-end">{GREETING || ' '}</Text>
+            </Box>
+            {end < w ? raster(right) : null}
+          </Box>
+          {raster(bottom)}
+        </Box>
+      </Box>
+    )
+  })
+}
+`
+}
+
+// The words around the code. [opening, how to save, how to install]
+const MOD = '~/.claude/mods/cli-closet', MARKET = '~/.claude/mods/.claude-plugin/marketplace.json'
+const ENTRY = '{ "name": "cli-closet", "source": "./cli-closet" }', NEW_MARKET = '{ "name": "local-mods", "owner": { "name": "me" }, "plugins": ['
+const STEPS = {
+  en: (a, b) => [`Replace the logo on my Claude Code start screen with the "${a}" character on the "${b}" background.
+
+Make it a mod in ${MOD} in my home folder. If it already exists, just overwrite hooks/register.tsx with the new content.
+The code below is finished, with the art and motion already matched, so save it exactly as written. Don't change, shorten or redesign it.`,
+`After saving, install it in this order.
+- Check it with \`claude plugin validate ${MOD}\`.
+- Add ${ENTRY} to "plugins" in ${MARKET}. Leave the existing entries alone. If the file does not exist, create it as ${NEW_MARKET}that entry] } and run \`claude plugin marketplace add ~/.claude/mods\`.
+- If cli-closet is not installed yet, run \`claude plugin install cli-closet@<name in marketplace.json>\`.
+- If another mod that replaces the start screen logo is on, the two will overlap, so turn that one off with \`claude plugin disable\`. Don't delete it.
+- When everything is done, tell me to type /reload-plugins.`],
+  ko: (a, b) => [`Claude Code 시작 화면의 로고를 「${a}」 캐릭터와 「${b}」 배경으로 바꿔 줘.
+
+내 홈 폴더의 ${MOD} 에 모드로 만들어. 이미 있으면 hooks/register.tsx 만 새 내용으로 덮어쓰면 돼.
+아래 코드는 그림과 움직임이 맞춰진 완성본이니까 고치거나 줄이지 말고 글자 그대로 저장해. 새로 디자인하지 않아도 돼.`,
+`저장한 다음 이 순서로 설치해.
+- \`claude plugin validate ${MOD}\` 로 확인한다.
+- ${MARKET} 의 plugins 에 ${ENTRY} 를 추가한다. 이미 있는 항목은 건드리지 않는다. 파일이 없으면 ${NEW_MARKET}위 항목] } 으로 만들고 \`claude plugin marketplace add ~/.claude/mods\` 를 실행한다.
+- cli-closet 가 아직 설치되지 않았으면 \`claude plugin install cli-closet@<marketplace.json 의 name>\` 을 실행한다.
+- 시작 화면 로고를 바꾸는 다른 모드가 켜져 있으면 겹치니까 \`claude plugin disable\` 로 끈다. 삭제는 하지 않는다.
+- 다 되면 나에게 /reload-plugins 를 입력하라고 알려 준다.`],
+  ja: (a, b) => [`Claude Codeの起動画面のロゴを、「${a}」のキャラクターと「${b}」の背景に変えてください。
+
+ホームフォルダの ${MOD} にモッドとして作成してください。すでにある場合は hooks/register.tsx だけを新しい内容で上書きしてください。
+下のコードは絵と動きを合わせた完成版です。変更や省略、デザインのやり直しはせず、そのまま保存してください。`,
+`保存したら、次の順にインストールしてください。
+- \`claude plugin validate ${MOD}\` で確認する。
+- ${MARKET} の plugins に ${ENTRY} を追加する。既存の項目には触らない。ファイルがなければ ${NEW_MARKET}上の項目] } として作成し、\`claude plugin marketplace add ~/.claude/mods\` を実行する。
+- cli-closet がまだインストールされていなければ、\`claude plugin install cli-closet@<marketplace.json の name>\` を実行する。
+- 起動画面のロゴを変える別のモッドが有効なら、重なるので \`claude plugin disable\` で無効にする。削除はしない。
+- すべて終わったら、/reload-plugins と入力するよう私に伝える。`],
+  zh: (a, b) => [`把我的 Claude Code 启动画面上的标志换成“${a}”角色和“${b}”背景。
+
+在我主目录的 ${MOD} 中创建为一个 mod。如果已经存在，只需用新内容覆盖 hooks/register.tsx。
+下面的代码是图案与动画都已配好的成品，请原样保存，不要修改、删减或重新设计。`,
+`保存后按以下顺序安装。
+- 用 \`claude plugin validate ${MOD}\` 检查。
+- 在 ${MARKET} 的 plugins 中加入 ${ENTRY}。不要改动已有的条目。如果文件不存在，就创建为 ${NEW_MARKET}上面的条目] }，并运行 \`claude plugin marketplace add ~/.claude/mods\`。
+- 如果还没有安装 cli-closet，运行 \`claude plugin install cli-closet@<marketplace.json 中的 name>\`。
+- 如果已启用其他替换启动画面标志的 mod，两者会重叠，请用 \`claude plugin disable\` 停用它，不要删除。
+- 全部完成后，提醒我输入 /reload-plugins。`],
+  es: (a, b) => [`Cambia el logo de la pantalla de inicio de mi Claude Code por el personaje "${a}" con el fondo "${b}".
+
+Hazlo como un mod en ${MOD}, dentro de mi carpeta de usuario. Si ya existe, solo sobrescribe hooks/register.tsx con el contenido nuevo.
+El código de abajo está terminado, con el dibujo y el movimiento ya ajustados, así que guárdalo tal cual. No lo cambies, acortes ni rediseñes.`,
+`Después de guardarlo, instálalo en este orden.
+- Compruébalo con \`claude plugin validate ${MOD}\`.
+- Añade ${ENTRY} a "plugins" en ${MARKET}. No toques las entradas existentes. Si el archivo no existe, créalo como ${NEW_MARKET}esa entrada] } y ejecuta \`claude plugin marketplace add ~/.claude/mods\`.
+- Si cli-closet aún no está instalado, ejecuta \`claude plugin install cli-closet@<name de marketplace.json>\`.
+- Si hay otro mod activo que cambie el logo de la pantalla de inicio, se solaparán, así que desactívalo con \`claude plugin disable\`. No lo borres.
+- Cuando termines, dime que escriba /reload-plugins.`],
+}
+function promptText(art, bg, hi, core, lang = 'en') {
+  const [open, install] = STEPS[lang](nameOf(art, lang), nameOf(bg, lang))
+  return `${open}
+
+1) .claude-plugin/plugin.json
+\`\`\`json
+{ "name": "cli-closet", "version": "0.1.0", "description": "Changes the character and background on the start screen", "license": "MIT" }
+\`\`\`
+
+2) hooks/hooks.json
+\`\`\`json
+{ "modules": ["./register.tsx"] }
+\`\`\`
+
+3) hooks/register.tsx
+\`\`\`tsx
+${registerSource(art, bg, hi, core)}\`\`\`
+
+${install}
+`
+}
+</script>
+<script>
+const ARTS = [
+{"id":"rudolph","name":"Santa Hat Rudolph","hi":"Merry Christmas","color":16106818,"px":["..a..a..........a..a..","..aa.a....bb....a.aa..","...aaa...cccc...aaa...",".....aa.cccccc.aa.....","......acccccccca......","......bbbbbbbbbb......","...dddeeeeeeeeeeddd...","....ddeeeeeeeeeedd....","......eefeeeefee......","......eefebcefee......","....eeegeecceegeee....","....eeeeeeeeeeeeee....","......hhhhiihhhh......","......eeeeiieeee......",".......e.e..e.e.......",".......j.j..j.j......."],"pal":{"a":9067058,"b":16185082,"c":15017516,"d":13081195,"e":14251863,"f":2758418,"g":16752061,"h":3120727,"i":16106818,"j":4605532,"k":15877436,"l":16738908},"anim":[[45,[42,43,[[8,8,"e"],[8,13,"e"]]]],[20,[10,12,[[9,11,"k"],[10,10,"kk"]]],[12,17,[[9,11,"l"],[10,10,"ll"]]],[17,19,[[9,11,"k"],[10,10,"kk"]]]]]},
+{"id":"santa","name":"Santa Claus","hi":"Ho Ho Ho!","color":15017516,"px":["......................",".........rrrrr........","........rrrrrrrr......",".......rrrrrrrrrww....",".......rrrrrrrr.ww....",".....wwwwwwwwwwww.....","......oooooooooo......","......ooeooooeoo......","......ooeooooeoo......","......ooowwwwooo......","....rrowwwuuwwworr....","....orrwwwwwwwwrro....","......rrwwwwwwrr......","......kkkkyykkkk......",".......k.k..k.k.......",".......k.k..k.k......."],"pal":{"r":15017516,"w":16185082,"o":14251863,"e":2758418,"u":11030323,"k":4605532,"y":16106818},"anim":[[43,[40,42,[[7,8,"o"],[7,13,"o"]]]]]},
+{"id":"elf","name":"Little Elf","hi":"Wrapping gifts...","color":9426539,"px":["..............yy......","...........gggg.......","..........ggggg.......","........gggggg........",".......gggggggg.......","......rrrrrrrrrr......","......oooooooooo......",".....oooooooooooo.....","...oooooeooooeooooo...","......opeooooepo......","....ggoooooooooogg....","....ooggrrggrrggoo....","......gggggggggg......","......kkkkyykkkk......",".......r.r..r.r.......",".......w.w..w.w......."],"pal":{"y":16106818,"g":3120727,"r":15017516,"o":14251863,"e":2758418,"p":16752061,"k":4605532,"w":16185082},"anim":[[47,[44,46,[[8,8,"o"],[8,13,"o"]]]]]},
+{"id":"tree","name":"Christmas Tree","hi":"Twinkle, twinkle","color":16106818,"px":["..........aa..........",".........aaaa.........","..........aa..........",".........bbbb.........","........bcbbbb........",".......bbbbbdbb.......",".....ebcbbbbbbfbe.....","......bbggggggbb......","......bghgggghgb......","......bghgggghgb......","....ebgiggggggigbe....","....bbcbbbfbbbdbbb....","...bbdbbbbbfbbbcbbb...","..ebfbbbbcbbbdbbbfbe..",".......j.j..j.j.......",".......k.k..k.k......."],"pal":{"a":16106818,"b":3120727,"c":13186111,"d":4161497,"e":16185082,"f":14264366,"g":14251863,"h":2758418,"i":16752061,"j":9067058,"k":9067058,"l":16747136,"m":10934527,"n":16773280},"anim":[[49,[46,47,[[8,8,"g"],[8,13,"g"]]]],[24,[0,8,[[4,9,"l"],[6,7,"l"],[11,6,"l"],[12,15,"l"],[13,9,"l"]]],[8,16,[[5,12,"m"],[11,14,"m"],[12,5,"m"],[13,13,"m"]]],[16,24,[[6,14,"n"],[11,10,"n"],[12,11,"n"],[13,4,"n"],[13,17,"n"]]]]]},
+{"id":"wizard","name":"Grand Wizard","hi":"Begone, bugs!","color":12035312,"px":["............bb........",".........bbbb.........","........bbybbb....ccc.",".......bbbbbybb...cwc.",".......yyyyyyyy...ccc.","...bbbbbbbbbbbbbbbbn..","......oooooooooo...n..","......ooeooooeoo...n..","......ooeooooeoo...n..","......ooowwwwooo...n..","....bbowwwuuwwwobb.n..","....obbwwwwwwwwbbo.n..","......bbwwwwwwbb...n..","......bbbwwwwbbb...n..","......bbbbbbbbbb...n..",".......k.k..k.k....n.."],"pal":{"b":4161497,"y":16106818,"c":9428210,"w":16185082,"n":9067058,"o":14251863,"e":2758418,"k":4605532,"u":11030323},"anim":[[46,[43,45,[[7,8,"o"],[7,13,"o"]]]]]},
+{"id":"witch","name":"Little Witch","hi":"Trick or Treat","color":10118102,"px":[".............vv.......","...........vvv........",".........vvvv.........","........vvvvvv........",".......qqqyyqqq.......","...vvvvvvvvvvvvvvvv...",".....qooooooooooq..n..",".....qooooooooooq..n..",".....qooeooooeooq..n..",".....qopeooooepoq..n..","....VVooooooooooVV.n..","....oVVVVVVVVVVVVo.n..","......VVVVyyVVVV..yyy.","......VVVVVVVVVV..yYy.","......VVVVVVVVVV..yYy.",".......k.k..k.k...yYy."],"pal":{"v":10118102,"q":16751164,"y":16106818,"o":14251863,"n":9067058,"e":2758418,"p":16752061,"V":6964646,"Y":13212190,"k":4605532},"anim":[[44,[41,43,[[8,8,"o"],[8,13,"o"]]]]]},
+{"id":"ghost-sleep","name":"Sleepy Ghost","hi":"5 more minutes...","color":4161497,"px":["......................",".........aaaba........","........aabbaaaa......",".......abbaabbaaaa....","......bbbbbbbbbb.a....","......cccccccccc.cc...","......cccccccccc.cc...","......ccdccccdcc......","......ccdccccdcc......","......ceccccccec......","....ccccccffcccccc....","....cccccccccccccc....","......cccccccccc......","......cccccccccc......","......cccccccccc......","......cc.cccc.cc......"],"pal":{"a":4161497,"b":9428210,"c":16185082,"d":2758418,"e":16752061,"f":1973800,"g":9417973},"anim":[[40,[37,38,[[7,8,"c"],[7,13,"c"]]]],[36,[12,18,[[4,20,"g"]]],[18,32,[[1,19,"ggg"],[2,21,"g"],[3,20,"g"],[4,19,"ggg"]]]]],"bob":[32,16,32]},
+{"id":"snow-classic","name":"Snowman","hi":"Commit before I melt","color":9428210,"px":["......................","........kkkkkk........","........kkkkkk........","........rrrrrr........","......kkkkkkkkkk......",".......wwwwwwww.......","......wwwwwwwwww......","......wwewwwwewd......","......wwewqqwewd......","......wwwwwQwwwd......","...n..rrrrrrrrrr..n...","....nnwwwzzwrRwdnn....","......wwwwwwrRwd......","......wwwzzwwRwd......","......wwwwwwwwwd......",".......dddddddd......."],"pal":{"k":4605532,"r":15017516,"w":16185082,"d":12832998,"z":1973800,"q":16751164,"Q":14706202,"n":9067058,"R":11015712,"e":2758418},"anim":[[45,[42,44,[[7,8,"w"],[7,13,"w"]]]]]},
+{"id":"alien","name":"Little Alien","hi":"Take me to your repo","color":9426539,"px":[".....aa........aa.....",".....aa........aa.....",".......b......b.......","........b....b........",".......cccccccc.......","......cccccccccc......",".....cccccccccccc.....",".....cdeccccccdec.....",".....ceeecccceeec.....",".....cceecccceecc.....","......cfccccccfc......","....gggccbbbbccggg....","....ccggggggggggcc....","......gggghhgggg......",".......c.c..c.c.......",".......c.c..c.c......."],"pal":{"a":16744370,"b":5938760,"c":9426539,"d":16185082,"e":1713203,"f":16753592,"g":9072608,"h":16106818},"anim":[[36,[9,18,[[0,4,"...."],[1,4,"...."],[0,14,"...."],[1,14,"...."],[2,6,".."],[2,14,".."],[0,4,"aa"],[1,4,"aa"],[0,14,"aa"],[1,14,"aa"],[2,6,"b"],[2,14,"b"]]],[27,36,[[0,4,"...."],[1,4,"...."],[0,14,"...."],[1,14,"...."],[2,6,".."],[2,14,".."],[0,6,"aa"],[1,6,"aa"],[0,16,"aa"],[1,16,"aa"],[2,7,"b"],[2,15,"b"]]]],[53,[50,52,[[7,6,"cc"],[8,6,"ccc"],[9,7,"ee"],[7,14,"cc"],[8,13,"ccc"],[9,13,"ee"]]]]]},
+{"id":"duck-ring","name":"Duck Float","hi":"Out of office","color":16239423,"px":["......................","......................",".......aaaaaaaa.......","......aabaaaabaa......","......acddccddca......","......eeeeeeeeee.fff..","......eegeeeegee.fgfhh","......eegeeeegee.fffhh","......eieeeeeeie.fff..","....eeeeeeeeeeeeefff..","...ffffffffffffffff...","..fffbfffbfffbfffbff..","..ffffffffffffffffff..","....ffffffffffffff....","jjkkjjjkkjjjjkkjjjkkjj",".jjjjjjjjjjjjjjjjjjjj."],"pal":{"a":5214192,"b":16185082,"c":3096422,"d":10479871,"e":14251863,"f":16239423,"g":2758418,"h":16747050,"i":16752061,"j":4165584,"k":10476786},"anim":[[46,[43,44,[[6,8,"e"],[6,13,"e"]]]],[24,[8,16,[[14,0,"jjjkkjjjkkjjkkjjjkkjjj"]]],[16,24,[[14,0,"kjjjkkjjjkkkkjjjkkjjjk"]]]]]},
+{"id":"avocado","name":"Avocado","hi":"Not ripe yet","color":13228922,"px":["........aaaaaa........",".......aabbbbaa.......","......aabbbbbbaa......","......abbbbbbbba......",".....aabbbbbbbbaa.....",".....abbcbbbbcbba.....",".....abbcbbbbcbba.....","....aabdbbeebbdbaa....","....abbbbbbbbbbbba....","...aabbbffffffbbbaa...","..ggabbffffffffbbagg..","..ggabbffffffffbbagg..","....aabbffffffbbaa....",".....aaaaaaaaaaaa.....",".......g.g..g.g.......",".......g.g..g.g......."],"pal":{"a":5012790,"b":14280844,"c":2758418,"d":16752061,"e":8227900,"f":10115635,"g":14251863},"anim":[[42,[39,40,[[5,8,"b"],[5,13,"b"]]]]]},
+{"id":"toast","name":"Butter Toast","hi":"Freshly toasted","color":16106818,"px":["......................",".....aaaaaaaaaaaa.....","....aabbbccccbbbaa....","...aabbbbccccbbbbaa...","...aabbbbccccbbbbaa...","....abbbbbbbbbbbba....",".....abbbbbbbbbba.....",".....abbdbbbbdbba.....",".....abbdbbbbdbba.....",".....abebbffbbeba.....","...ggabbbbbbbbbbagg...","...ggabbbbbbbbbbagg...",".....abbbbbbbbbba.....",".....aaaaaaaaaaaa.....",".......g.g..g.g.......",".......g.g..g.g......."],"pal":{"a":12088378,"b":16178086,"c":16767050,"d":2758418,"e":16752061,"f":10242614,"g":14251863},"anim":[[44,[41,42,[[7,8,"b"],[7,13,"b"]]]],[48,[8,14,[[5,11,"c"]]],[14,36,[[5,11,"c"],[6,11,"c"]]],[36,42,[[5,11,"c"]]]]]},
+{"id":"cactus","name":"Potted Cactus","hi":"Free hugs","color":7127152,"px":["..........aa..........",".........abba.........",".......cccaaccc.......","......ccccdccccc..cc..","......cdccccccdc..dc..","..cc..cccccccccc..cc..","..cd..cceccccecccccc..","..cc..ccecccceccccc...","..cccccfccccccfc......","...cccccccggcccc......","......cdccccccdc......",".....hhhhhhhhhhhh.....",".....hiiiiiiiiiih.....","......hhhhhhhhhh......","......hhhhhhhhhh......",".......hhhhhhhh......."],"pal":{"a":16744370,"b":16106818,"c":5614944,"d":15333338,"e":1845788,"f":16752061,"g":3107642,"h":13662794,"i":15243884},"anim":[[45,[42,43,[[6,8,"c"],[6,13,"c"]]]],[40,[20,40,[[0,9,"a..a"],[1,9,".bb."],[2,9,"acca"]]]]]},
+{"id":"octopus","name":"Takoyaki Octopus","hi":"8 arms, 0 bugs","color":15757711,"px":["......................","........aaaaaa........","......aaaaaaaaaa......",".....aaaaaaaaaaaabb...",".c...bbbbbddbbbbbb....",".ee..bbbbbddbbbbbb....",".ee..aaaaaaaaaaaabb...",".c...aaafaaaafaaa.....",".ee..aaafaaaafaaa.....",".ee..aggaahhaagga.....",".c...aaaaaaaaaaaa.....",".ca..aaaaaaaaaaaa..a..","..aaaaaaaaaaaaaaaaaa..","...aa.aa.aaaa.aa.aa...","..aa.aa..a..a..aa.aa..","..i..i..ii..ii..i..i.."],"pal":{"a":15757711,"b":16185082,"c":13217936,"d":15016748,"e":14259532,"f":2758418,"g":16757700,"h":12863596,"i":16761551},"anim":[[44,[41,42,[[7,8,"a"],[7,13,"a"]]]],[24,[12,24,[[13,0,"..aaa.aa.aaaa.aa.aaa.."],[14,0,".aa..aa.a....a.aa..aa."],[15,0,".i...i..ii..ii..i...i."]]]]]},
+{"id":"dino","name":"Dino Pajamas","hi":"Rawr means hello","color":7127152,"px":["..........aa..........","........bbaabb........",".......bbbbbbbb.......","......bbbbbbbbbb......",".....bbcdbbbbdcbb.....",".....bbbbbbbbbbbb.....",".....bcbcbccbcbcb.....",".....beeeeeeeeeeb.....",".....beedeeeedeeb.....",".....beedeeeedeeb.....",".....befeeeeeefeb.....","....bbbbbbbbbbbbbb..b.","....eebggggggggbeebba.",".....bbggggggggbb.....","......bb.b..b.bbbb....","......ee.e..e.ee......"],"pal":{"a":16754749,"b":5614944,"c":16185082,"d":2758418,"e":14251863,"f":16752061,"g":13232288},"anim":[[46,[43,44,[[8,8,"e"],[8,13,"e"]]]],[28,[14,28,[[11,20,"."],[12,18,"..."],[13,17,"bbbba"],[14,16,"bbb"]]]]]},
+{"id":"shark","name":"Shark Hood","hi":"Just a small byte","color":8366292,"px":["...........aa.........",".........aaaa.........",".......aaaaaaaa.......","......aaaaaaaaaa......",".....abcaaaaaacba.....",".....aaaaaaaaaaaa.....",".....bdbdbddbdbdb.....",".....deeeeeeeeeed.....",".....deeceeeeceed.....",".....defceeeecfed.....",".....dbdbdbbdbdbd.....","...aaaabbbbbbbbaaaaaa.","..aaa.abbbbbbbba.aaa..",".....aabbbbbbbbaaaa...",".......e.e..e.e....a..",".......e.e..e.e......."],"pal":{"a":7314120,"b":16185082,"c":2758418,"d":11547722,"e":14251863,"f":16752061,"g":10476786},"anim":[[45,[42,43,[[8,8,"e"],[8,13,"e"]]]],[22,[11,22,[[11,19,"a."],[10,19,"aa"],[14,19,"."],[13,19,"a"]]]],[40,[0,6,[[9,2,"g"]]],[6,12,[[7,1,"g"]]],[12,18,[[5,2,"g"]]],[18,24,[[3,1,"g"]]]]]},
+{"id":"penguin","name":"Scarf Penguin","hi":"Chill mode: on","color":9417973,"px":["..........a.a.........",".......aaaaaaaa.......","......aaaaaaaaaa......",".....aaaaaaaaaaaa.....",".....aaaaaaaaaaaa.....",".....abbbaaaabbba.....",".....abbbbbbbbbba.....",".....abbcbbbbcbba.....",".....abbcbddbcbba.....",".....abebddddbeba.....",".....ffffffffffff.....","...aaaffbbbbbfffaaa...","...aa.abbbbbbffa.aa...","......abbbbbbfba......","......aabbbbbbaa......",".....dddd....dddd....."],"pal":{"a":4872844,"b":16185082,"c":1711146,"d":16751150,"e":16752061,"f":15016748},"anim":[[44,[41,42,[[7,8,"b"],[7,13,"b"]]]],[52,[30,33,[[10,3,"aa"],[12,3,".."],[10,17,"aa"],[12,17,".."]]],[36,39,[[10,3,"aa"],[12,3,".."],[10,17,"aa"],[12,17,".."]]]]]},
+{"id":"astronaut","name":"Astronaut","hi":"To the moon","color":9428210,"px":["..................a...",".......bbbbbbbb.......",".a...bbbbbbbbbbbb.....","....bbccccccccccbb....","....bcccccccccdccb....","....bceeeeeeeeeecb....","....bceefeeeefeecb....","....bceefeeeefeecb..a.","....bcegeeeeeegecb....","....bbccccccccccbb....",".a...hhhhhhhhhhhh.....","...bibhbbbbbbbbhbbb...","...hh.bbbibjbkbb.hh...","......bbbbbbbbbb......",".......b.b..b.b.......",".......h.h..h.h......."],"pal":{"a":16769162,"b":16185082,"c":3889798,"d":12576506,"e":14251863,"f":2758418,"g":16752061,"h":11844811,"i":15016748,"j":8178010,"k":4161497,"l":9075792},"anim":[[47,[44,45,[[6,8,"e"],[6,13,"e"]]]],[34,[0,10,[[2,1,"l"]]],[17,27,[[7,20,"l"]]]]],"bob":[40,20,40]},
+{"id":"fried-egg","name":"Fried Egg","hi":"Sunny side up","color":16762414,"px":["......................",".........aaaa.........","........aaaaaa........",".......abaaaaaa.......",".....ccaaaaaaaacc.....","...ccdcaaaaaaaaccccc..","..ccccccccccccdccccc..","...ccccccdccccccccc...","....cceecceecceecc....","....c.eefeeeefee......","......eefeeeefee......","....eeegeeeeeegeee....","....eeeeeeeeeeeeee....","......eeeeeeeeee......",".......e.e..e.e.......",".......e.e..e.e......."],"pal":{"a":16762414,"b":16773288,"c":16185082,"d":9075320,"e":14251863,"f":2758418,"g":16752061},"anim":[[43,[40,41,[[9,8,"e"],[9,13,"e"]]]],[46,[30,32,[[1,9,"...."],[3,6,"a"],[3,15,"a"]]],[34,36,[[1,9,"...."],[3,6,"a"],[3,15,"a"]]]]]},
+{"id":"box","name":"Delivery Box","hi":"Handle with care","color":14725232,"px":["......................","......................","......aaaaaaaaaa......","......aaaaaaaaaa......","......aabaaaabaa......","......aabaaaabaa......","......acaaaaaaca......",".dd...aaaaaaaaaa...dd.","..ddd.aaaaaaaaaa.ddd..","...eeaaeeeffeeeaaee...","...eeaaeeeffeeeaaee...","...eegegeeffeehhhee...","...eegggeeffeehihee...","...eeegeeeffeeeeeee...","...eeeeeeeffeeeeeee...","...eeeeeeeffeeeeeee..."],"pal":{"a":14251863,"b":2758418,"c":16752061,"d":10120764,"e":13212254,"f":15520672,"g":15020860,"h":16185082,"i":5591914},"anim":[[29,[26,27,[[4,8,"a"],[4,13,"a"]]]],[60,[34,36,[[2,0,"......................"],[3,0,"......aaaaaaaaaa......"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aabaaaabaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...acaaaaaaca...dd."],[8,0,"..ddd.aaaaaaaaaa.ddd.."]]],[36,48,[[2,0,"......................"],[3,0,"......................"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aaaaaaaaaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...aabaaaabaa...dd."],[8,0,"..ddd.acaaaaaaca.ddd.."]]],[48,50,[[2,0,"......................"],[3,0,"......aaaaaaaaaa......"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aabaaaabaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...acaaaaaaca...dd."],[8,0,"..ddd.aaaaaaaaaa.ddd.."]]]]]},
+{"id":"robot","name":"Tin Robot","hi":"Beep boop","color":8381424,"px":["..........aa..........","..........bb..........",".....cccccccccccc.....",".....cccccccccccc.....",".....cddddddddddc.....","....bcddeddddeddcb....","....bcddeddddeddcb....",".....cdddeeeedddc.....",".....cccccccccccc.....",".......bbbbbbbb.......","...cccccccccccccccc...","...b.cccccccccccc.b...","...b.ccccacfcgccc.b...",".....cccccccccccc.....",".......b.b..b.b.......","......bb.bbbb.bb......"],"pal":{"a":15020860,"b":8226716,"c":12174034,"d":2372682,"e":8381424,"f":16106818,"g":8178010,"h":16751244},"anim":[[47,[44,45,[[5,8,"d"],[5,13,"d"]]]],[60,[18,28,[[5,7,"ed"],[6,7,"ed"],[5,12,"ed"],[6,12,"ed"]]],[34,44,[[5,8,"de"],[6,8,"de"],[5,13,"de"],[6,13,"de"]]]],[24,[12,18,[[0,10,"hh"]]]]]},
+{"id":"snail","name":"Snail","hi":"Slow and steady","color":12032752,"px":["......................","......................","......................","......................","...a....a.............","...b....b...ccccc.....","...b....b..ccccccc....","..bbbbbbbbccdddddcc...","..bbbbbbbbcddcccddc...","..bbebbebbcdccdccdc...","..bbebbebbcdcddccdc...","..bfbggbfbcdccccddc...","..bbbbbbbbccdddddcc...","..bbbbbbbbccccccccc...","..bbbbbbbbbbbbbbbbbbb.","...bbbbbbbbbbbbbbbbbb."],"pal":{"a":16106818,"b":14251863,"c":12032752,"d":8019140,"e":2758418,"f":16752061,"g":10242614},"anim":[[48,[14,19,[[4,3,"."],[5,3,"a"]]],[34,39,[[4,8,"."],[5,8,"a"]]]],[45,[42,43,[[9,4,"b"],[9,7,"b"]]]]]},
+{"id":"jellyfish","name":"Jellyfish","hi":"Just floating","color":13215999,"px":["......................",".......aaaaaaaa.......",".....aaaaaaaaaaaa.....","....aaaaaaaaaaaaaa....","....aaaaaaaaaaaaaa....","...aaaaaaaaaaaaaaaa...","...aaaaabaaaabaaaaa...","...aaaaabaaaabaaaaa...","...aaacaaaddaaacaaa...","...aaaaaaaaaaaaaaaa...","...a.a.a.a..a.a.a.a...","...e..f..e..e..f..e...","....e..f.e..e.f..e....","...e..f..e..e..f..e...","....e..f..ee..f..e....","....e...f....f...e...."],"pal":{"a":13215999,"b":3810128,"c":16752061,"d":10123488,"e":15771872,"f":10467583},"anim":[[46,[43,44,[[6,8,"a"],[6,13,"a"]]]],[26,[13,26,[[11,0,"....e..f.e..e.f..e...."],[12,0,"...e..f..e..e..f..e..."],[13,0,"....e..f.e..e.f..e...."],[14,0,"...e..f..e..e..f..e..."],[15,0,"...e....f....f....e..."]]]]],"bob":[52,26,52]},
+{"id":"fox","name":"Little Fox","hi":"What does it say?","color":16749640,"px":["......................",".....a..........a.....",".....aa........aa.....",".....bcb......bcb.....",".....bbbbbbbbbbbb.....",".....bbbbbbbbbbbb.....",".....bbbbbbbbbbbb.....",".....bbbdbbbbdbbb...e.",".....bbbdbbbbdbbb..ee.",".....eeeebbbbeeee..eee","......eeeeaaeeee..bbbb","....bbbbbeeeebbbbbbbbb","....aabeeeeeeeebaabbb.","......beeeeeeeebbbbb..",".......a.a..a.a.bb....",".......a.a..a.a......."],"pal":{"a":5914696,"b":15762490,"c":16752061,"d":2758418,"e":16773856},"anim":[[43,[40,41,[[7,8,"b"],[7,13,"b"]]]],[28,[14,28,[[7,18,"e.."],[8,18,"ee."],[9,18,"eee."]]]],[58,[40,42,[[1,5,"."],[1,4,"a"]]]]]},
+{"id":"owl","name":"Night Owl","hi":"Night owl mode","color":14264428,"px":["......................",".....a..........a..b..",".b...aa.aaaaaa.aa.....",".....aaaaaaaaaaaa.....","....aacccaaaacccaa....","....acccccaaccccca....","....acccdcaaccdcca....","....accddceecddcca....","....aacccaeeacccaa....","...faaaaaaaaaaaaaaf...","...fagghgghhgghggaf...","..ffaghgghgghgghgaff..","..ffagghgghhgghggaff..",".i.faggggggggggggaf...",".i..faaaaaaaaaaaaf..i.",".jjjjjeeejjjjeeejjjjj."],"pal":{"a":11039818,"b":16769162,"c":16185082,"d":2758418,"e":16754749,"f":8015920,"g":15257504,"h":12094552,"i":5614944,"j":8016438},"anim":[[76,[18,30,[[6,6,"cdc"],[7,6,"ddc"],[6,12,"cdc"],[7,12,"ddc"]]],[38,50,[[6,7,"ccd"],[7,7,"cdd"],[6,13,"ccd"],[7,13,"cdd"]]],[64,66,[[4,0,"....aaaaaaaaaaaaaa...."],[5,0,"....aaaaaaaaaaaaaa...."],[6,0,"....aaaaaaaaaaaaaa...."],[7,0,"....afffffeefffffa...."]]]]]},
+{"id":"sheep","name":"Fluffy Sheep","hi":"Count me in","color":16185082,"px":["......................","......ww.wwww.ww......","....wwwwwwwwwwwwww....","...wwwWwwwWWwwwWwww...","...wwwwwwwwwwwwwwww...","..OOwwwwwwwwwwwwwwOO..","..OOwwoooooooooowwOO..","....wwooeooooeooww....","...wwwooeooooeoowww...","...wwwopoooooopowww...","..wwwwwoooooooowwwww..","..wwWwwwwwwwwwwwwWww..","..wwwwwWwwwwwwWwwwww..","...wwwwwwWwwWwwwwww...",".......k.k..k.k.......",".......k.k..k.k......."],"pal":{"o":14251863,"e":2758418,"p":16752061,"w":16185082,"W":12897244,"O":11557440,"k":6969950},"anim":[[46,[43,45,[[7,8,"o"],[7,13,"o"]]]]]},
+{"id":"ufo","name":"UFO Pilot","hi":"Just visiting","color":10481856,"px":["......aaaaaaaaaa......",".....abbbbbbbbcba.....",".....abbbbbbbbbba.....",".....abbdbbbbdbba.....",".....abbdbbbbdbba.....",".....abebbbbbbeba.....","....ffffffffffffff....","..ffffffffffffffffff..","gghgghgghgggghgghgghgg","..gggggggggggggggggg..",".....gggggggggggg.....",".....iiiiiiiiiiii.....",".....iiiiiiiiiiii.....","....iiiiiiiiiiiiii....","....iiiiiiiiiiiiii....","...iiiiiiiiiiiiiiii..."],"pal":{"a":10476786,"b":14251863,"c":16185082,"d":2758418,"e":16752061,"f":12897500,"g":8753320,"h":14266442,"i":5200436,"j":16769162,"k":3814464},"anim":[[45,[42,43,[[3,8,"b"],[3,13,"b"]]]],[24,[0,12,[[8,2,"j"],[8,8,"j"],[8,16,"j"]]],[12,24,[[8,5,"j"],[8,13,"j"],[8,19,"j"]]]],[40,[0,20,[[12,7,"kc"],[13,7,"ecckkcc"],[14,9,"cckcc"],[15,9,"k"],[15,12,"k"]]],[20,40,[[11,7,"kc"],[12,7,"ecckkcc"],[13,9,"cckcc"],[14,9,"k"],[14,12,"k"]]]]]}
+]
+const PLAIN = {"id":"clawd","name":"Original Clawd","hi":"Hi there!","color":14251863,"px":["......................","......................","......................","......................","......................","......................","......oooooooooo......","......oooooooooo......","......ooeooooeoo......","......ooeooooeoo......","....oooooooooooooo....","....oooooooooooooo....","......oooooooooo......","......oooooooooo......",".......o.o..o.o.......",".......o.o..o.o......."],"pal":{"o":14251863,"e":2758418}}
+const CORE = document.getElementById('core').textContent
+const $id = id => document.getElementById(id)
+const css = n => '#' + n.toString(16).padStart(6, '0')
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const MONO = "'Cascadia Mono', Consolas, 'D2Coding', 'Segoe UI Symbol', 'Malgun Gothic', monospace"
+const CW = 11, CH = 21, TICK = 140 // size of one terminal cell
+
+// Paints terminal cells on a canvas. Block characters are drawn as rectangles so there are no seams
+const EIGHTHS = '▁▂▃▄▅▆▇█'
+const QUADS = { '▟': [0,1,1,1], '▙': [1,0,1,1], '▜': [1,1,0,1], '▛': [1,1,1,0], '▗': [0,0,0,1], '▖': [0,0,1,0] }
+const SHADE = { '░': .25, '▒': .5, '▓': .75 }
+function paint(cx, g) {
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `18.7px ${MONO}`
+  g.forEach((row, y) => row.forEach(([c, f, b], x) => {
+    const X = x * CW, Y = y * CH
+    if (b !== DEF) { cx.fillStyle = css(b); cx.fillRect(X, Y, CW, CH) }
+    if (c === ' ') return
+    cx.fillStyle = f === DEF ? '#ccc' : css(f)
+    const e = EIGHTHS.indexOf(c)
+    if (c === '▀') cx.fillRect(X, Y, CW, CH / 2)
+    else if (e >= 0) { const n = CH * (e + 1) / 8; cx.fillRect(X, Y + CH - n, CW, n) }
+    else if (QUADS[c]) QUADS[c].forEach((on, i) => on && cx.fillRect(X + (i % 2) * CW / 2, Y + (i >> 1) * CH / 2, CW / 2, CH / 2))
+    else if (SHADE[c]) { cx.globalAlpha = SHADE[c]; cx.fillRect(X, Y, CW, CH); cx.globalAlpha = 1 }
+    else if (c === '─') cx.fillRect(X, Y + CH / 2 - 1, CW, 1.5)
+    else if (c === '▔') cx.fillRect(X, Y, CW, 2)
+    else if (c === '│') cx.fillRect(X + CW / 2 - .75, Y, 1.5, CH)
+    else if (c === '╷') cx.fillRect(X + CW / 2 - .75, Y + CH / 2, 1.5, CH / 2)
+    else if (c === '╱' || c === '╲') {
+      cx.strokeStyle = cx.fillStyle; cx.lineWidth = 1.5; cx.beginPath()
+      if (c === '╱') { cx.moveTo(X, Y + CH); cx.lineTo(X + CW, Y) } else { cx.moveTo(X, Y); cx.lineTo(X + CW, Y + CH) }
+      cx.stroke()
+    } else cx.fillText(c, X + CW / 2, Y + CH / 2 + 1)
+  }))
+}
+function fit(canvas, w, h) {
+  const k = 2 // keeps half cells (10.5px) sharp
+  canvas.width = w * CW * k; canvas.height = h * CH * k
+  const cx = canvas.getContext('2d'); cx.scale(k, k)
+  return cx
+}
+
+// State
+const saved = (() => { try { return JSON.parse(localStorage.getItem('claude-cli-closet')) || {} } catch { return {} } })()
+let art = [PLAIN, ...ARTS].find(a => a.id === saved.art) || ARTS[0]
+let bg = BACKGROUNDS.find(b => b.id === saved.bg) || BACKGROUNDS[1]
+let hi = typeof saved.hi === 'string' ? saved.hi : art.hi
+// ?lang=ko in the address wins, then the last choice, then English
+const asked = new URLSearchParams(location.search).get('lang')
+let lang = [asked, saved.lang].find(l => Object.hasOwn(LANGS, l || '')) || 'en'
+const t = k => TEXT[lang][k]
+const LW = 100 // widest the mod draws
+const WIN_W = 1699, WIN_H = 820, LEFT = 11, TOP = 77 // window size, and where the start screen sits
+const live = (() => {
+  const c = $id('live'); c.width = WIN_W; c.height = WIN_H
+  return c.getContext('2d')
+})()
+let scene
+
+// The parts that never move: tab, window buttons, input line
+function drawWindow(cx) {
+  const line = (...p) => { cx.beginPath(); p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke() }
+  cx.fillStyle = '#2d2d2d'; cx.fillRect(0, 0, WIN_W, 44)
+  cx.fillStyle = '#0c0c0c'; cx.beginPath(); cx.roundRect(12, 0, 361, 52, [9, 9, 0, 0]); cx.fill()
+  cx.fillRect(0, 44, WIN_W, WIN_H - 44)
+  cx.strokeStyle = '#9a9a9a'; cx.lineWidth = 1.5; cx.strokeRect(27, 12, 21, 17); line([27, 16], [48, 16])
+  cx.fillStyle = '#00c853'; cx.beginPath(); cx.roundRect(69, 12, 19, 19, 3); cx.fill()
+  cx.strokeStyle = '#fff'; cx.lineWidth = 2
+  for (let i = 0; i < 4; i++) { const q = i * Math.PI / 4, dx = Math.cos(q) * 6, dy = Math.sin(q) * 6; line([78.5 - dx, 21.5 - dy], [78.5 + dx, 21.5 + dy]) }
+  cx.textAlign = 'left'; cx.textBaseline = 'middle'
+  cx.fillStyle = '#fff'; cx.font = "19px 'Segoe UI', 'Malgun Gothic', sans-serif"; cx.fillText('Claude Code', 95, 22)
+  cx.strokeStyle = '#e0e0e0'; cx.lineWidth = 1.5
+  line([335, 14], [347, 26]); line([347, 14], [335, 26])
+  line([399, 20], [413, 20]); line([406, 13], [406, 27]); line([447, 17], [452, 22], [457, 17])
+  cx.strokeStyle = '#555'; line([431, 4], [431, 38])
+  cx.strokeStyle = '#a0a0a0'; line([1549, 14], [1563, 14]); cx.strokeRect(1619, 8, 13, 13); line([1687, 8], [1699, 20]); line([1687, 20], [1699, 8])
+  cx.fillStyle = '#5a5a5a'; cx.fillRect(11, 287, 3, 21)
+  cx.font = `18.7px ${MONO}`; cx.fillStyle = '#a8a8a8'
+  cx.fillText('Using Opus 5.6 (from .claude\\settings.json) · /model', 33, 299)
+  cx.textAlign = 'right'; cx.fillText('● high · /effort', 1660, 782); cx.textAlign = 'left'
+  cx.fillStyle = '#8a8a8a'; cx.fillRect(11, 801, 1672, 1.5)
+  cx.fillStyle = '#ccc'; cx.fillText('>', 11, 822); cx.fillStyle = '#6a6a6a'; cx.fillText('Try "edit <filepath> to..."', 33, 822)
+}
+function drawLive() {
+  drawWindow(live)
+  const font = `18.7px ${MONO}`, bold = '700 ' + font
+  const lines = [['Claude Code', ' v2.1.351'], ['', 'Opus 5.6 with high effort · Claude Pro'], ['', '~\\projects'], [hi, '']]
+  const widths = lines.map(([a, b]) => { live.font = bold; const n = live.measureText(a).width; live.font = font; return n + live.measureText(b).width })
+  const end = 26 + Math.ceil(Math.max(...widths) / CW) + 2
+  // Leave the text area empty, exactly as the mod does
+  const g = scene().map((row, y) => y >= 2 && y < 6 ? row.map((c, x) => x >= 26 && x < end ? [' ', DEF, DEF] : c) : row)
+  live.save(); live.translate(LEFT, TOP)
+  paint(live, g)
+  live.textAlign = 'left'; live.textBaseline = 'middle'
+  lines.forEach(([a, b], i) => {
+    const y = (2 + i) * CH + CH / 2 + 1
+    live.font = bold; live.fillStyle = i === 3 ? css(art.color) : '#f2f2f2'; live.fillText(a, 26 * CW, y)
+    const n = live.measureText(a).width
+    live.font = font; live.fillStyle = '#a8a8a8'; live.fillText(b, 26 * CW + n, y)
+  })
+  live.restore()
+}
+// The chosen look
+const prompt = () => promptText(art, bg, hi, CORE, lang)
+let copied = null // the last prompt copied
+let note = 'first' // 'first', 'blocked', or null for copied / not copied yet
+function save() { try { localStorage.setItem('claude-cli-closet', JSON.stringify({ art: art.id, bg: bg.id, hi, tab, lang })) } catch {} }
+function say(why = null) {
+  note = why
+  const done = copied === prompt()
+  const b = document.createElement('b'); b.textContent = `${nameOf(art, lang)} + ${nameOf(bg, lang)}`
+  const cmd = document.createElement('span'); cmd.textContent = '/reload-plugins'; cmd.style.whiteSpace = 'nowrap'
+  const [before, after] = t('copied').split('{cmd}')
+  $id('now').replaceChildren(b, document.createElement('br'), ...(note ? [t(note)] : done ? [before, cmd, after] : [t('fresh')]))
+  for (const b of [$id('copy'), $id('copy2')]) { b.textContent = done ? t('done') : t('copy'); b.classList.toggle('done', done) }
+}
+function refresh() {
+  scene = makeScene(LW, 9, bg.src, art.px, art.pal, 2, art.anim, art.bob)
+  if ($id('hi').value !== hi) $id('hi').value = hi
+  $id('hi0').hidden = hi === art.hi
+  $id('wornArt').textContent = nameOf(art, lang); $id('wornBg').textContent = nameOf(bg, lang)
+  document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', (!t.dataset.art || t.dataset.art === art.id) && (!t.dataset.bg || t.dataset.bg === bg.id)))
+  save(); say(); drawLive()
+}
+async function copy(ask) {
+  const text = prompt()
+  let ok = false
+  try { await navigator.clipboard.writeText(text); ok = true } catch {
+    const back = document.activeElement, a = document.createElement('textarea')
+    a.value = text; a.style.position = 'fixed'; a.style.opacity = 0
+    ;($id('dlg').open ? $id('dlg') : document.body).append(a)
+    a.select(); ok = document.execCommand('copy'); a.remove(); back?.focus({ preventScroll: true })
+  }
+  if (ok) { copied = text; say() }
+  else { say('blocked'); if (ask) openPrompt() }
+}
+function openPrompt() {
+  $id('text').value = prompt()
+  if (!$id('dlg').open) $id('dlg').showModal()
+  $id('text').scrollTop = 0
+}
+function wear(next, quiet) {
+  // A greeting you typed yourself stays when the character changes
+  if (next.art) { if (hi === art.hi) hi = next.art.hi; art = next.art }
+  if (next.bg) bg = next.bg
+  refresh()
+  if (!quiet) copy()
+}
+
+// The lists
+const shows = new Map()
+// Drawn only once scrolled into view
+const seen = new IntersectionObserver(es => es.forEach(e => { const s = shows.get(e.target); s.on = e.isIntersecting; if (s.on) s.draw() }))
+function tile(item, make) {
+  const b = document.createElement('button'); b.className = 'tile'
+  for (const k in item) b.dataset[k] = item[k].id
+  const c = document.createElement('canvas'); shows.set(c, { draw: make(c), on: false }); seen.observe(c)
+  const pic = document.createElement('span'); pic.className = 'pic'; pic.append(c)
+  const label = document.createElement('span'); label.className = 'name'
+  b.append(pic, label)
+  b.item = item; b.onclick = () => wear(item)
+  return b
+}
+const sprite = x => c => {
+  c.width = 22; c.height = 16
+  const cx = c.getContext('2d')
+  let t = 0
+  return () => {
+    cx.clearRect(0, 0, 22, 16)
+    poseAt(x.px, x.anim || [], x.bob, t++).forEach((row, y) => row.forEach((k, i) => { if (k !== '.') { cx.fillStyle = css(x.pal[k]); cx.fillRect(i, y, 1, 1) } }))
+  }
+}
+const view = (w, start) => c => {
+  const cx = fit(c, w, 9)
+  let frame = null
+  return () => { frame ??= start(); cx.clearRect(0, 0, w * CW, 9 * CH); paint(cx, frame()) }
+}
+ARTS.concat(PLAIN).forEach(x => document.querySelector('#arts .grid').append(tile({ art: x }, sprite(x))))
+BACKGROUNDS.slice(1).concat(BACKGROUNDS[0]).forEach(x => document.querySelector('#bgs .grid').append(tile({ bg: x }, view(46, () => makeScene(46, 9, x.src, [], {}, 0)))))
+const SETS = [['santa', 'xmas-village'], ['snow-classic', 'snow-cabin'], ['shark', 'coral'], ['astronaut', 'saturn'], ['dino', 'dino-land'], ['fox', 'camp'], ['cactus', 'desert'], ['witch', 'bats']]
+for (const [a, b] of SETS) {
+  const x = { art: ARTS.find(v => v.id === a), bg: BACKGROUNDS.find(v => v.id === b) }
+  // Drawn at full width, then the text area is cut out so character and scenery sit together
+  $id('sets').append(tile(x, view(60, () => { const f = makeScene(LW, 9, x.bg.src, x.art.px, x.art.pal, 2, x.art.anim, x.art.bob); return () => f().map(r => [...r.slice(0, 26), ...r.slice(-34)]) })))
+}
+// Arrow keys browse (without copying)
+document.querySelectorAll('.rack .grid').forEach(g => g.addEventListener('keydown', e => {
+  const all = [...g.children], i = all.indexOf(document.activeElement), cols = all.filter(x => x.offsetTop === all[0].offsetTop).length
+  const next = all[i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] || NaN)]
+  if (!next) return
+  e.preventDefault(); next.focus(); wear(next.item, true)
+}))
+
+// Tabs
+const TABS = ['arts', 'bgs']
+let tab = TABS.includes(saved.tab) ? saved.tab : 'arts'
+const wide = matchMedia('(min-width: 1000px) and (min-height: 560px)')
+const reveal = () => { if (wide.matches) document.querySelector(`#${tab} [aria-pressed=true]`)?.scrollIntoView({ block: 'nearest' }) }
+function showTab(id) {
+  tab = id
+  for (const t of TABS) {
+    const on = t === id
+    $id(t).hidden = !on; $id('tab-' + t).setAttribute('aria-selected', on); $id('tab-' + t).tabIndex = on ? 0 : -1
+  }
+  save(); reveal()
+}
+TABS.forEach((t, i) => {
+  $id('tab-' + t).onclick = () => { showTab(t); if (!wide.matches) { const y = $id(t).getBoundingClientRect().top - $id('stage').offsetHeight - $id('tab-' + t).offsetHeight; if (y < 0) scrollBy(0, y) } }
+  $id('tab-' + t).onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const n = TABS[1 - i]; showTab(n); $id('tab-' + n).focus() } }
+})
+
+$id('copy').onclick = $id('copy2').onclick = () => copy(true)
+$id('view').onclick = openPrompt
+$id('close').onclick = () => $id('dlg').close()
+$id('random').onclick = () => { wear({ art: pick(ARTS.filter(a => a !== art)), bg: pick(BACKGROUNDS.slice(1).filter(b => b !== bg)) }, true); reveal() }
+const greet = v => { hi = v; if ($id('hi').value !== hi) $id('hi').value = hi; $id('hi0').hidden = hi === art.hi; save(); say(); drawLive() }
+$id('hi').oninput = e => greet(e.target.value)
+$id('hi0').onclick = () => { greet(art.hi); $id('hi').focus() }
+
+const size = () => document.documentElement.style.setProperty('--stage-h', $id('stage').offsetHeight + 'px')
+new ResizeObserver(size).observe($id('stage')); size()
+
+// Language
+function setLang(next) {
+  lang = next
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t) })
+  document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)))
+  document.querySelectorAll('.tile').forEach(e => { e.lastChild.textContent = Object.values(e.item).map(x => nameOf(x, lang)).join(' + ') })
+  document.querySelectorAll('#menu button').forEach(e => e.setAttribute('aria-checked', e.dataset.lang === lang))
+  const n = note; refresh(); say(n)
+}
+const menu = open => { $id('menu').hidden = !open; $id('gear').setAttribute('aria-expanded', open); if (open) $id('menu').querySelector('[aria-checked=true]').focus() }
+for (const [id, name] of Object.entries(LANGS)) {
+  const b = document.createElement('button')
+  b.setAttribute('role', 'menuitemradio'); b.dataset.lang = id; b.lang = id; b.textContent = name
+  b.onclick = () => { setLang(id); menu(false); $id('gear').focus() }
+  $id('menu').append(b)
+}
+$id('gear').onclick = () => menu($id('menu').hidden)
+$id('menu').onkeydown = e => {
+  const all = [...$id('menu').querySelectorAll('button')], i = all.indexOf(document.activeElement)
+  if (e.key === 'Escape') { menu(false); $id('gear').focus() }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus() }
+}
+addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #gear')) menu(false) })
+
+setLang(lang); showTab(tab)
+document.fonts?.ready.then(drawLive)
+if (!still) setInterval(() => {
+  if (document.hidden) return
+  drawLive()
+  shows.forEach(s => s.on && s.draw())
+}, TICK)
+</script>
+</body>
+</html>

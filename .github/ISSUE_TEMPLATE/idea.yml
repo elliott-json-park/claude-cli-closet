@@ -1,0 +1,24 @@
+name: Suggest an idea
+description: A new character, a new background, or anything that would make the closet better
+title: "Idea: "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - A new character
+        - A new background
+        - A new look (character + background)
+        - The site
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Any language is fine. A sketch or a reference picture helps, but you can skip it.
+    validations:
+      required: true
