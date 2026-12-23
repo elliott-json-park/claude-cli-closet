@@ -47,11 +47,16 @@ h2 { font: 700 18px/1.4 var(--pixel); }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
 header p { color: var(--ink-soft); font-size: 15px; }
 h1 b { color: var(--pick); }
-header { position: relative; padding-right: 250px; }
+header { position: relative; padding-right: 350px; }
 .tools { position: absolute; right: 0; top: 0; display: flex; gap: 6px; }
 .idea { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 11px; border: 1px solid var(--line); background: var(--table-lit); color: var(--ink); font-size: 15px; font-weight: 550; text-decoration: none; white-space: nowrap; }
 .idea svg { width: 20px; height: 20px; }
 .idea:hover { background: #fff; }
+@media (max-width: 1300px) {
+  header { padding-right: 156px; }
+  .idea { width: 44px; padding: 0 11px; }
+  .idea span { display: none; }
+}
 .gear { width: 44px; height: 44px; padding: 10px; border: 0; background: none; color: var(--ink); }
 .gear svg { display: block; width: 24px; height: 24px; }
 .gear:hover, .gear[aria-expanded=true] { background: #fff; }
@@ -129,10 +134,8 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
   .look { display: contents; }
   .app { padding-bottom: 130px; }
   header, .greet, .sets, footer { margin: 0 14px; }
-  header { padding: 16px 104px 10px 0; }
+  header { padding: 16px 156px 10px 0; }
   .tools { top: 12px; }
-  .idea { width: 44px; padding: 0 11px; }
-  .idea span { display: none; }
   .menu { top: 58px; }
   footer { margin-bottom: 18px; }
   .stage { position: sticky; top: 0; z-index: 5; padding: 0 14px 10px; background: var(--table); }
@@ -140,7 +143,8 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
   .greet { margin-bottom: 16px; }
   .do { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex-wrap: wrap; padding: 10px 14px 12px; background: var(--table-lit); box-shadow: 0 -1px 0 var(--line); }
   .do p { flex-basis: 100%; font-size: 14px; }
-  .do .btn { flex: 1 0 auto; min-width: 0; padding: 0 8px; white-space: nowrap; }
+  .do .btn { flex: 1 0 auto; min-width: 0; padding: 0 6px; white-space: nowrap; }
+  .do { gap: 6px; }
   .sets { margin-bottom: 20px; }
   .tabs { position: sticky; top: var(--stage-h, 200px); z-index: 4; }
 }
@@ -168,6 +172,10 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
       <a class="idea" id="idea" href="https://github.com/elliott-json-park/claude-cli-closet/issues/new?template=idea.yml" target="_blank" rel="noopener" data-label="idea" aria-label="Suggest an idea">
         <svg viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h6v1h2v2h1v6h-1v2h-2v2H7v-2H5v-2H4V4h1V2h2zM7 3v1H6v6h1v2h2V9H8V8h4v1h-1v3h2v-2h1V4h-1V3zM7 15h6v2H7zM8 18h4v1H8z"/></svg>
         <span data-t="idea">Suggest an idea</span>
+      </a>
+      <a class="idea" id="donate" href="https://buymeacoffee.com/elliottpark" target="_blank" rel="noopener" data-label="donate" aria-label="Donate">
+        <svg viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M6 1h2v3H6zM10 1h2v3h-2zM3 6h12v1h3v6h-3v2h-1v1H4v-1H3zM5 8v6h8V8zM15 9v2h1V9zM2 17h14v2H2z"/></svg>
+        <span data-t="donate">Donate</span>
       </a>
       <button class="gear" id="gear" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" data-label="settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4v3h2v1h1V4h1V3h1v1h1v1h1v1h-1v1h-1v1h1v2h3v4h-3v2h-1v1h1v1h1v1h-1v1h-1v1h-1v-1h-1v-1h-1v1h-2v3h-4v-3H8v-1H7v1H6v1H5v-1H4v-1H3v-1h1v-1h1v-1H4v-2H1v-4h3V8h1V7H4V6H3V5h1V4h1V3h1v1h1v1h1V4h2zM10 8v1H9v1H8v4h1v1h1v1h4v-1h1v-1h1v-4h-1V9h-1V8z"/></svg>
@@ -280,7 +288,7 @@ const TEXT = {
     fresh: 'This look is not copied yet.', blocked: 'Your browser blocked copying. Open "View prompt" and copy it there.',
     sets: 'Ready-made looks', arts: 'Characters', bgs: 'Backgrounds', tabs: 'What to pick', screen: 'Start screen preview',
     prompt: 'Prompt', how: 'Copy all of it and paste it into Claude Code. When the install finishes, type /reload-plugins.', close: 'Close',
-    idea: 'Suggest an idea', settings: 'Settings', language: 'Language', needs: 'For Claude Code in the terminal, version 2.1.287 or later.', fan: 'Unofficial fan project, not affiliated with Anthropic.', source: 'Source on GitHub',
+    idea: 'Suggest an idea', donate: 'Donate', settings: 'Settings', language: 'Language', needs: 'For Claude Code in the terminal, version 2.1.287 or later.', fan: 'Unofficial fan project, not affiliated with Anthropic.', source: 'Source on GitHub',
   },
   ko: {
     sub: 'Claude Code 시작 화면에 캐릭터와 배경을 입혀 보세요.',
@@ -290,7 +298,7 @@ const TEXT = {
     fresh: '이 조합은 아직 복사하지 않았어요.', blocked: '브라우저가 자동 복사를 막았어요. "프롬프트 보기"에서 직접 복사해 주세요.',
     sets: '추천 조합', arts: '캐릭터', bgs: '배경', tabs: '고를 것', screen: '시작 화면 미리보기',
     prompt: '프롬프트', how: '전체를 복사해 Claude Code 입력창에 붙여넣으세요. 설치가 끝나면 /reload-plugins를 입력합니다.', close: '닫기',
-    idea: '아이디어 제보', settings: '설정', language: '언어', needs: '터미널에서 쓰는 Claude Code 2.1.287 이상에서 작동해요.', fan: 'Anthropic과 관련 없는 비공식 팬 프로젝트입니다.', source: 'GitHub에서 소스 보기',
+    idea: '아이디어 제보', donate: '후원하기', settings: '설정', language: '언어', needs: '터미널에서 쓰는 Claude Code 2.1.287 이상에서 작동해요.', fan: 'Anthropic과 관련 없는 비공식 팬 프로젝트입니다.', source: 'GitHub에서 소스 보기',
   },
   ja: {
     sub: 'Claude Codeの起動画面を着せ替えましょう。',
@@ -300,7 +308,7 @@ const TEXT = {
     fresh: 'この組み合わせはまだコピーしていません。', blocked: 'ブラウザがコピーをブロックしました。「プロンプトを見る」からコピーしてください。',
     sets: 'おすすめの組み合わせ', arts: 'キャラクター', bgs: '背景', tabs: '選ぶもの', screen: '起動画面のプレビュー',
     prompt: 'プロンプト', how: 'すべてコピーして、Claude Codeに貼り付けてください。インストールが終わったら /reload-plugins と入力します。', close: '閉じる',
-    idea: 'アイデアを送る', settings: '設定', language: '言語', needs: 'ターミナル版のClaude Code 2.1.287以降で動作します。', fan: 'Anthropicとは関係のない非公式のファンプロジェクトです。', source: 'GitHubでソースを見る',
+    idea: 'アイデアを送る', donate: '支援する', settings: '設定', language: '言語', needs: 'ターミナル版のClaude Code 2.1.287以降で動作します。', fan: 'Anthropicとは関係のない非公式のファンプロジェクトです。', source: 'GitHubでソースを見る',
   },
   zh: {
     sub: '给 Claude Code 的启动画面换装。',
@@ -310,7 +318,7 @@ const TEXT = {
     fresh: '这个搭配还没有复制。', blocked: '浏览器阻止了复制。请打开“查看提示词”手动复制。',
     sets: '推荐搭配', arts: '角色', bgs: '背景', tabs: '选择内容', screen: '启动画面预览',
     prompt: '提示词', how: '复制全部内容并粘贴到 Claude Code。安装完成后输入 /reload-plugins。', close: '关闭',
-    idea: '提个建议', settings: '设置', language: '语言', needs: '适用于终端版 Claude Code 2.1.287 及以上版本。', fan: '非官方粉丝项目，与 Anthropic 无关。', source: '在 GitHub 查看源码',
+    idea: '提个建议', donate: '赞助', settings: '设置', language: '语言', needs: '适用于终端版 Claude Code 2.1.287 及以上版本。', fan: '非官方粉丝项目，与 Anthropic 无关。', source: '在 GitHub 查看源码',
   },
   es: {
     sub: 'Viste la pantalla de inicio de Claude Code.',
@@ -320,7 +328,7 @@ const TEXT = {
     fresh: 'Esta combinación aún no está copiada.', blocked: 'El navegador bloqueó la copia. Abre "Ver prompt" y cópialo desde ahí.',
     sets: 'Combinaciones sugeridas', arts: 'Personajes', bgs: 'Fondos', tabs: 'Qué elegir', screen: 'Vista previa de la pantalla de inicio',
     prompt: 'Prompt', how: 'Cópialo todo y pégalo en Claude Code. Cuando termine la instalación, escribe /reload-plugins.', close: 'Cerrar',
-    idea: 'Proponer una idea', settings: 'Ajustes', language: 'Idioma', needs: 'Para Claude Code en la terminal, versión 2.1.287 o posterior.', fan: 'Proyecto de fans no oficial, sin relación con Anthropic.', source: 'Código en GitHub',
+    idea: 'Proponer una idea', donate: 'Donar', settings: 'Ajustes', language: 'Idioma', needs: 'Para Claude Code en la terminal, versión 2.1.287 o posterior.', fan: 'Proyecto de fans no oficial, sin relación con Anthropic.', source: 'Código en GitHub',
   },
 }
 // id: [en, ko, ja, zh, es]

@@ -43,6 +43,8 @@ Then type `/reload-plugins` in Claude Code. If you already had your own marketpl
 
 Want a new character or background? [Suggest an idea](https://github.com/elliott-json-park/claude-cli-closet/issues/new?template=idea.yml). Any language is fine.
 
+If it made your terminal a happier place, you can [buy me a coffee](https://buymeacoffee.com/elliottpark).
+
 ## Run it locally
 
 Everything is in one file. Download [`index.html`](index.html) and open it in a browser.
