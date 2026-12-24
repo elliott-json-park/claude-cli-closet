@@ -1108,6 +1108,7 @@ function drawLive() {
 // The chosen look
 const prompt = () => promptText(art, bg, hi, CORE, lang)
 let copied = null // the last prompt copied
+let pressed = null, pressedTimer // the prompt just copied with the button, shown on it for a moment
 let note = 'first' // 'first', 'blocked', or null for copied / not copied yet
 function save() { try { localStorage.setItem('claude-cli-closet', JSON.stringify({ art: art.id, bg: bg.id, hi, tab, lang })) } catch {} }
 function say(why = null) {
@@ -1117,7 +1118,7 @@ function say(why = null) {
   const cmd = document.createElement('span'); cmd.textContent = '/reload-plugins'; cmd.style.whiteSpace = 'nowrap'
   const [before, after] = t('copied').split('{cmd}')
   $id('now').replaceChildren(b, document.createElement('br'), ...(note ? [t(note)] : done ? [before, cmd, after] : [t('fresh')]))
-  for (const b of [$id('copy'), $id('copy2')]) { b.textContent = done ? t('done') : t('copy'); b.classList.toggle('done', done) }
+  for (const b of [$id('copy'), $id('copy2')]) { const on = pressed === prompt(); b.textContent = on ? t('done') : t('copy'); b.classList.toggle('done', on) }
 }
 function refresh() {
   scene = makeScene(LW, 9, bg.src, art.px, art.pal, 2, art.anim, art.bob)
@@ -1136,7 +1137,12 @@ async function copy(ask) {
     ;($id('dlg').open ? $id('dlg') : document.body).append(a)
     a.select(); ok = document.execCommand('copy'); a.remove(); back?.focus({ preventScroll: true })
   }
-  if (ok) { copied = text; say() }
+  if (ok) {
+    copied = text
+    // Only a press of the button (ask) changes its label, and only for a while
+    if (ask) { pressed = text; clearTimeout(pressedTimer); pressedTimer = setTimeout(() => { pressed = null; say(note) }, 2000) }
+    say()
+  }
   else { say('blocked'); if (ask) openPrompt() }
 }
 function openPrompt() {
