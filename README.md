@@ -8,10 +8,11 @@
 
 ## How it works
 
-1. Pick a character and a background, or one of the eight ready-made looks. The preview moves just like your terminal will.
-2. Its prompt is copied as you click.
-3. Paste it into Claude Code. Claude saves the mod and installs it for you.
-4. Type `/reload-plugins`.
+1. Pick a character and a background, or one of the sixteen ready-made looks. The preview moves just like your terminal will.
+2. Drag the character in the preview if you want it somewhere else. One button puts it back.
+3. Press **Copy prompt**.
+4. Paste it into Claude Code. Claude saves the mod and installs it for you.
+5. Type `/reload-plugins`.
 
 [![The closet, with the preview on the left and the characters on the right](docs/site.png)](https://elliott-json-park.github.io/claude-cli-closet/)
 
@@ -19,8 +20,9 @@
 
 | | |
 |---|---|
-| **27 characters** | Santa, Snowman, Shark Hood, Dino Pajamas, Astronaut, Takoyaki Octopus, Fried Egg and more. They blink, sway and float. |
-| **21 backgrounds** | Christmas Village, Coral Reef, Saturn Walk, Starry Camp, Age of Dinosaurs, Code Rain and more. |
+| **48 characters** | Santa, Shark Hood, Dino Pajamas, Astronaut, Samurai, Viking, Barista, Gym Rat, Bug Hunter and more. They blink, sway and float. |
+| **28 backgrounds** | Christmas Village, Coral Reef, Saturn Walk, Age of Dinosaurs, Enchanted Library, Event Horizon, Code Rain and more. |
+| **Your own spot** | Move the character left, right, up or down. The place goes into the prompt. |
 | **Your own greeting** | Each character has a line of its own, or type yours. |
 | **5 languages** | English, 한국어, 日本語, 简体中文, Español. Use the gear at the top. |
 

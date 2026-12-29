@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://elliott-json-park.github.io/claude-cli-closet/">
 <meta property="og:title" content="Claude CLI Closet">
-<meta property="og:description" content="27 pixel characters and 21 animated backgrounds for your Claude Code start screen.">
+<meta property="og:description" content="48 pixel characters and 28 animated backgrounds for your Claude Code start screen.">
 <meta property="og:image" content="https://elliott-json-park.github.io/claude-cli-closet/docs/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -81,6 +81,21 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
 .btn.main.done { background: #17734a; border-color: #17734a; } /* the current look is on the clipboard */
 .btn.main.done:hover { background: #115c3a; }
 .btn:active { transform: translateY(1px); }
+/* Position */
+.term { position: relative; }
+.grip { position: absolute; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.grip:hover, .grip:focus-visible, .grip.on { outline: 2px dashed #8fb0ff; outline-offset: 2px; }
+.grip.on { cursor: grabbing; }
+.spot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.spot b { font-size: 15px; font-weight: 600; }
+.group { display: flex; margin-right: 10px; }
+.group button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: var(--table-lit); font-weight: 600; }
+.group button + button { margin-left: -1px; }
+.group button:hover { background: #fff; }
+.group button:focus-visible { position: relative; z-index: 1; }
+.group svg { display: block; width: 16px; height: 16px; margin: auto; }
+.btn:disabled { color: #7b8a99; background: none; cursor: default; }
+.btn:disabled:active { transform: none; }
 .do { display: flex; align-items: center; gap: 10px; }
 .do p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
 .do p b { color: var(--ink); font-weight: 650; }
@@ -122,7 +137,7 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
 
 /* Wide: preview and closet stay side by side, only the closet scrolls */
 @media (min-width: 1000px) and (min-height: 560px) {
-  .app { display: grid; height: 100dvh; grid-template-columns: min(calc((100dvh - 214px) * 2.072 + 48px), 62vw) minmax(0, 1fr); }
+  .app { display: grid; height: 100dvh; grid-template-columns: min(calc((100dvh - 272px) * 2.072 + 48px), 62vw) minmax(0, 1fr); }
   .look { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px; overflow-y: auto; }
   .look > * { flex: none; }
   .sets { margin-top: 10px; }
@@ -133,14 +148,15 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
 @media not all and (min-width: 1000px) and (min-height: 560px) {
   .look { display: contents; }
   .app { padding-bottom: 130px; }
-  header, .greet, .sets, footer { margin: 0 14px; }
+  header, .greet, .spot, .sets, footer { margin: 0 14px; }
   header { padding: 16px 156px 10px 0; }
   .tools { top: 12px; }
   .menu { top: 58px; }
   footer { margin-bottom: 18px; }
   .stage { position: sticky; top: 0; z-index: 5; padding: 0 14px 10px; background: var(--table); }
   .term { max-width: calc(48vh * 2.072); margin: 0 auto; }
-  .greet { margin-bottom: 16px; }
+  .greet { margin-bottom: 12px; }
+  .spot { margin-bottom: 16px; }
   .do { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; flex-wrap: wrap; padding: 10px 14px 12px; background: var(--table-lit); box-shadow: 0 -1px 0 var(--line); }
   .do p { flex-basis: 100%; font-size: 14px; }
   .do .btn { flex: 1 0 auto; min-width: 0; padding: 0 6px; white-space: nowrap; }
@@ -187,11 +203,16 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
       </div>
       <div class="menu" id="menu" role="menu" aria-labelledby="langt" hidden><p id="langt" data-t="language">Language</p></div>
     </header>
-    <div class="stage" id="stage"><div class="term"><canvas id="live" role="img" data-label="screen" aria-label="Start screen preview"></canvas></div></div>
+    <div class="stage" id="stage"><div class="term"><canvas id="live" role="img" data-label="screen" aria-label="Start screen preview"></canvas><button class="grip" id="grip" data-label="grip" aria-label="Move the character"></button></div></div>
     <div class="greet">
       <label for="hi" data-t="greeting">Greeting</label>
       <input id="hi" maxlength="40" autocomplete="off">
       <button class="btn" id="hi0" hidden data-t="reset">Reset greeting</button>
+    </div>
+    <div class="spot">
+      <b id="placet" data-t="place">Position</b>
+      <div class="group" id="moves" role="group" aria-labelledby="placet"><button data-move="left" data-label="left" aria-label="Left"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M11 3v10H9v-2H7V9H5V7h2V5h2V3z"/></svg></button><button data-move="up" data-label="up" aria-label="Up"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 5h2v2h2v2h2v2H3V9h2V7h2z"/></svg></button><button data-move="down" data-label="down" aria-label="Down"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 5h10v2h-2v2H9v2H7V9H5V7H3z"/></svg></button><button data-move="right" data-label="right" aria-label="Right"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 3v10h2v-2h2V9h2V7H9V5H7V3z"/></svg></button></div>
+      <button class="btn" id="spot0" data-t="back">Reset position</button>
     </div>
     <div class="do">
       <p id="now" role="status"></p>
@@ -228,12 +249,12 @@ const many = (n, f) => Array.from({ length: Math.floor(n) }, (_, i) => f(i))
 const duo = (put, x, y, a, b) => a == null ? b == null || put(x, y, '▄', b) : put(x, y, '▀', a, b ?? DEF)
 const halves = ([c, f, b]) => c === '▀' ? [f, b] : c === '▄' ? [b, f] : c === '█' ? [f, f] : [b, b]
 
-// A pixel board for scenery. Particles (spark) only land on empty cells
+// A pixel board for scenery, drawn for 18 pixel rows and kept on the ground when the screen is taller. Particles (spark) only land on empty cells
 const board = (w, h) => {
   const p = many(h * 2, () => Array(w).fill(null))
   const b = {
     clear: () => p.forEach(r => r.fill(null)),
-    dot(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (p[y] && x >= 0 && x < w) p[y][x] = c },
+    dot(x, y, c) { x = Math.floor(x); y = Math.floor(y) + h * 2 - 18; if (p[y] && x >= 0 && x < w) p[y][x] = c },
     rect(x, y, n, m, c) { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) b.dot(x + i, y + j, c) },
     disc(cx, cy, r, c) { for (let y = Math.ceil(cy - r); y <= cy + r; y++) for (let x = Math.ceil(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= (r + 0.3) ** 2) b.dot(x, y, c) },
     stamp(x, y, rows, pal) { rows.forEach((r, j) => [...r].forEach((k, i) => { if (pal[k] != null) b.dot(x + i, y + j, pal[k]) })) },
@@ -256,23 +277,39 @@ function poseAt(pixels, anim, bob, t) {
   return g
 }
 
-function makeScene(w, h, background, sprite, palette, artX, anim = [], bob = null) {
+const ART_W = 22, ART_H = 8 // the character, in terminal cells
+
+// Where things go in a window w wide. spot = [columns from the left, rows above the ground]
+// The text sits right of the character. When only its left has room, the text goes there and the background is mirrored
+// How wide the start screen gets: enough for the character, the text and the scenery side by side
+const widest = ([x]) => { const n = x + ART_W + 78; return n < 105 ? 100 : n < 126 ? 125 : 150 }
+function layout(w, [x, up], textW) {
+  const h = ART_H + 1 + Math.max(0, up), ax = Math.min(w - ART_W, x), right = w - ax - ART_W - 2, left = ax - 4
+  const flip = right < textW && right < left, tw = Math.min(textW, flip ? left : right)
+  return { h, ax, ay: h - 1 - ART_H - up, tx: flip ? ax - 2 - tw : ax + ART_W + 2, tw, ty: (h - 5) >> 1, flip }
+}
+
+const MIRROR = { '╱': '╲', '(': ')', ')': '(' }
+// at = { ax, ay, flip } from layout. It may change while the scene plays
+function makeScene(w, h, background, sprite, palette, at, anim = [], bob = null) {
   const draw = background(w, h)
-  let t = 0
-  const frame = () => {
-    const g = many(h, () => many(w, () => [' ', DEF, DEF]))
-    const pixels = poseAt(sprite, anim, bob, t)
-    draw(t++, (x, y, c, f, b = DEF) => {
-      x = Math.floor(x); y = Math.floor(y)
-      if (g[y]?.[x]) g[y][x] = [c, f, b]
-    })
+  let t = 0, back = null
+  const frame = hold => { // hold: draw the same moment again
+    if (!hold || !back) {
+      back = many(h, () => many(w, () => [' ', DEF, DEF]))
+      draw(t++, (x, y, c, f, b = DEF) => {
+        x = Math.floor(x); y = Math.floor(y)
+        if (back[y]?.[x]) back[y][x] = [c, f, b]
+      })
+    }
+    const g = back.map(r => at.flip ? r.map(([c, f, b]) => [MIRROR[c] ?? c, f, b]).reverse() : [...r]), pixels = poseAt(sprite, anim, bob, t - 1)
     for (let y = 0; y < pixels.length; y += 2)
       for (let x = 0; x < pixels[y].length; x++) {
         const a = palette[pixels[y][x]], b = palette[pixels[y + 1][x]]
-        const cell = g[y / 2]?.[x + artX]
+        const row = g[y / 2 + at.ay], cell = row?.[x + at.ax]
         if (!cell || (a == null && b == null)) continue
         const [up, down] = halves(cell)
-        g[y / 2][x + artX] = a == null ? ['▄', b, up] : ['▀', a, b ?? down]
+        row[x + at.ax] = a == null ? ['▄', b, up] : ['▀', a, b ?? down]
       }
     return g
   }
@@ -286,7 +323,7 @@ const LANGS = { en: 'English', ko: '한국어', ja: '日本語', zh: '简体中�
 const TEXT = {
   en: {
     sub: 'Dress up your Claude Code start screen.',
-    greeting: 'Greeting', reset: 'Reset greeting', random: 'Random', view: 'View prompt', copy: 'Copy prompt', done: '✓ Copied',
+    greeting: 'Greeting', place: 'Position', back: 'Reset position', grip: 'Move the character. Use the arrow keys.', left: 'Left', right: 'Right', up: 'Up', down: 'Down', drag: 'You can also drag the character in the preview.', reset: 'Reset greeting', random: 'Random', view: 'View prompt', copy: 'Copy prompt', done: '✓ Copied',
     first: 'Click a character or background and its prompt is copied. Arrow keys browse without copying.',
     copied: 'Copied. Paste it into Claude Code, then type {cmd} once it finishes.',
     fresh: 'This look is not copied yet.', blocked: 'Your browser blocked copying. Open "View prompt" and copy it there.',
@@ -296,7 +333,7 @@ const TEXT = {
   },
   ko: {
     sub: 'Claude Code 시작 화면에 캐릭터와 배경을 입혀 보세요.',
-    greeting: '인사말', reset: '기본 인사말로', random: '무작위', view: '프롬프트 보기', copy: '프롬프트 복사', done: '✓ 복사했어요',
+    greeting: '인사말', place: '위치', back: '위치 초기화', grip: '캐릭터 옮기기. 방향키로 옮길 수 있습니다.', left: '왼쪽으로', right: '오른쪽으로', up: '위로', down: '아래로', drag: '미리보기에서 캐릭터를 끌어 옮겨도 돼요.', reset: '기본 인사말로', random: '무작위', view: '프롬프트 보기', copy: '프롬프트 복사', done: '✓ 복사했어요',
     first: '캐릭터나 배경을 누르면 프롬프트가 바로 복사돼요. 방향키로 넘겨 볼 수도 있어요.',
     copied: '복사했어요. Claude Code에 붙여넣고, 설치가 끝나면 {cmd}를 입력하세요.',
     fresh: '이 조합은 아직 복사하지 않았어요.', blocked: '브라우저가 자동 복사를 막았어요. "프롬프트 보기"에서 직접 복사해 주세요.',
@@ -306,7 +343,7 @@ const TEXT = {
   },
   ja: {
     sub: 'Claude Codeの起動画面を着せ替えましょう。',
-    greeting: 'あいさつ', reset: '元のあいさつに戻す', random: 'ランダム', view: 'プロンプトを見る', copy: 'プロンプトをコピー', done: '✓ コピーしました',
+    greeting: 'あいさつ', place: '位置', back: '位置を戻す', grip: 'キャラクターを動かす。矢印キーで移動できます。', left: '左へ', right: '右へ', up: '上へ', down: '下へ', drag: 'プレビューのキャラクターをドラッグしても動かせます。', reset: '元のあいさつに戻す', random: 'ランダム', view: 'プロンプトを見る', copy: 'プロンプトをコピー', done: '✓ コピーしました',
     first: 'キャラクターや背景をクリックすると、プロンプトがコピーされます。矢印キーならコピーせずに見て回れます。',
     copied: 'コピーしました。Claude Codeに貼り付け、インストールが終わったら {cmd} と入力してください。',
     fresh: 'この組み合わせはまだコピーしていません。', blocked: 'ブラウザがコピーをブロックしました。「プロンプトを見る」からコピーしてください。',
@@ -316,7 +353,7 @@ const TEXT = {
   },
   zh: {
     sub: '给 Claude Code 的启动画面换装。',
-    greeting: '问候语', reset: '恢复默认', random: '随机', view: '查看提示词', copy: '复制提示词', done: '✓ 已复制',
+    greeting: '问候语', place: '位置', back: '重置位置', grip: '移动角色。使用方向键移动。', left: '向左', right: '向右', up: '向上', down: '向下', drag: '也可以在预览中直接拖动角色。', reset: '恢复默认', random: '随机', view: '查看提示词', copy: '复制提示词', done: '✓ 已复制',
     first: '点击角色或背景即可复制对应的提示词。用方向键浏览时不会复制。',
     copied: '已复制。请粘贴到 Claude Code，安装完成后输入 {cmd}。',
     fresh: '这个搭配还没有复制。', blocked: '浏览器阻止了复制。请打开“查看提示词”手动复制。',
@@ -326,7 +363,7 @@ const TEXT = {
   },
   es: {
     sub: 'Viste la pantalla de inicio de Claude Code.',
-    greeting: 'Saludo', reset: 'Restablecer saludo', random: 'Al azar', view: 'Ver prompt', copy: 'Copiar prompt', done: '✓ Copiado',
+    greeting: 'Saludo', place: 'Posición', back: 'Restablecer posición', grip: 'Mover el personaje. Usa las flechas.', left: 'Izquierda', right: 'Derecha', up: 'Arriba', down: 'Abajo', drag: 'También puedes arrastrar el personaje en la vista previa.', reset: 'Restablecer saludo', random: 'Al azar', view: 'Ver prompt', copy: 'Copiar prompt', done: '✓ Copiado',
     first: 'Haz clic en un personaje o un fondo y se copia su prompt. Con las flechas puedes explorar sin copiar.',
     copied: 'Copiado. Pégalo en Claude Code y, cuando termine, escribe {cmd}.',
     fresh: 'Esta combinación aún no está copiada.', blocked: 'El navegador bloqueó la copia. Abre "Ver prompt" y cópialo desde ahí.',
@@ -364,6 +401,35 @@ const NAMES = {
   owl: ['Night Owl', '밤샘 부엉이', '夜ふかしフクロウ', '熬夜猫头鹰', 'Búho trasnochador'],
   sheep: ['Fluffy Sheep', '뭉게뭉게 양', 'もこもこ羊', '蓬松小羊', 'Oveja esponjosa'],
   ufo: ['UFO Pilot', 'UFO 조종사', 'UFOパイロット', 'UFO 驾驶员', 'Piloto de ovni'],
+  // new names
+  painter: ['Painter', '동네 화가', '街の絵かき', '街头画家', 'Pintor'],
+  builder: ['Site Foreman', '공사반장', '現場監督', '工地队长', 'Jefe de obra'],
+  doctor: ['Bug Doctor', '버그 닥터', 'バグドクター', 'Bug 医生', 'Doctor de bugs'],
+  aviator: ['Ace Pilot', '하늘의 조종사', '空のエース', '王牌飞行员', 'As del aire'],
+  overtime: ['Overtime Hero', '야근 요정', '残業ヒーロー', '加班战士', 'Héroe de horas extra'],
+  viking: ['Viking', '바이킹', 'バイキング', '维京勇士', 'Vikingo'],
+  samurai: ['Samurai', '사무라이', 'サムライ', '武士', 'Samurái'],
+  devil: ['Little Devil', '꼬마 악마', 'ちび悪魔', '小恶魔', 'Diablillo'],
+  jester: ['Court Jester', '궁정 광대', '宮廷道化師', '宫廷小丑', 'Bufón de la corte'],
+  crab: ['Snappy Crab', '집게 꽃게', 'ちょっきんガニ', '钳子螃蟹', 'Cangrejo'],
+  butterfly: ['Blue Butterfly', '푸른 나비', '青いチョウ', '蓝蝴蝶', 'Mariposa azul'],
+  raccoon: ['Raccoon', '너구리', 'アライグマ', '小浣熊', 'Mapache'],
+  mushroom: ['Red Mushroom', '빨간 버섯', '赤いキノコ', '红蘑菇', 'Seta roja'],
+  'bug-hunter': ['Bug Hunter', '버그 채집가', 'バグ採集家', '捉虫达人', 'Cazador de bugs'],
+  'retro-pc': ['Retro Computer', '레트로 컴퓨터', 'レトロPC', '复古电脑', 'Ordenador retro'],
+  skater: ['Skater', '스케이트보더', 'スケーター', '滑板少年', 'Skater'],
+  magician: ['Magician', '마술사', 'マジシャン', '魔术师', 'Mago'],
+  barista: ['Barista', '바리스타', 'バリスタ', '咖啡师', 'Barista'],
+  gym: ['Gym Rat', '헬스 마니아', '筋トレマニア', '健身达人', 'Fan del gimnasio'],
+  farmer: ['Farmer', '농부', '農家さん', '农夫', 'Granjero'],
+  batter: ['Slugger', '홈런 타자', 'ホームランバッター', '全垒打手', 'Bateador'],
+  platformer: ['Pixel Platformer', '도트 게임 세상', 'ドット絵アクション', '像素闯关', 'Plataformas pixelado'],
+  library: ['Enchanted Library', '마법 도서관', '魔法の図書館', '魔法图书馆', 'Biblioteca encantada'],
+  launchpad: ['Rocket Launch', '로켓 발사장', 'ロケット発射場', '火箭发射场', 'Lanzamiento espacial'],
+  windmill: ['Windmill Hill', '풍차 언덕', '風車の丘', '风车山丘', 'Colina del molino'],
+  lighthouse: ['Old Lighthouse', '바닷가 등대', '海辺の灯台', '海边灯塔', 'Viejo faro'],
+  sunset: ['Sunset Beach', '노을 해변', '夕焼けビーチ', '日落海滩', 'Playa al atardecer'],
+  'black-hole': ['Event Horizon', '블랙홀', 'ブラックホール', '黑洞', 'Agujero negro'],
   clawd: ['Original Clawd', '원래 클로드', '元のClawd', '原版 Clawd', 'Clawd original'],
   none: ['No background', '배경 없음', '背景なし', '无背景', 'Sin fondo'],
   snow: ['Snowfall', '함박눈', 'ぼたん雪', '鹅毛大雪', 'Nevada'],
@@ -423,7 +489,7 @@ const BACKGROUNDS = [
       b.stamp(X + 4, 7, CABIN, { ...pal, y: t % 46 < 3 ? 0xf0b040 : 0xffd870 })
     }
     b.flush(put)
-    if (roomy(w)) for (let i = 0; i < 3; i++) { const a = (t / 7 + i * 1.1) % 3.3; b.spark(put, X + 15 + Math.sin(a * 2) * 1.2, 2.9 - a, 'o°·'[Math.min(2, Math.floor(a))], 0x8a94a4) }
+    if (roomy(w)) for (let i = 0; i < 3; i++) { const a = (t / 7 + i * 1.1) % 3.3; b.spark(put, X + 15 + Math.sin(a * 2) * 1.2, h - 6.1 - a, 'o°·'[Math.min(2, Math.floor(a))], 0x8a94a4) }
     for (const f of flakes) {
       f.y += f.s; f.x += Math.sin((t + f.p) / 9) * 0.25
       if (f.y >= h) { f.y = 0; f.x = R(w) }
@@ -495,7 +561,7 @@ const BACKGROUNDS = [
     if (roomy(w)) { b.stamp(w - 13, 1, ['..yyy..', '.yyy...', 'yyy....', 'yyy....', 'yyy....', '.yyy..y', '..yyyy.'], { y: 0xffe9a8 }) }
     b.flush(put)
     for (const s of stars) { const v = Math.sin((t + s.p) / 12); b.spark(put, s.x, s.y, s.c, v > 0.5 ? 0xfff6d0 : v > -0.4 ? 0x8f8fb4 : 0x50506e) }
-    if (roomy(w)) DIP.forEach(([x, y], i) => b.spark(put, X + x, y, '✦', (t >> 3) % 12 === i ? 0xffffff : 0xa8c4ff))
+    if (roomy(w)) DIP.forEach(([x, y], i) => b.spark(put, X + x, h - 9 + y, '✦', (t >> 3) % 12 === i ? 0xffffff : 0xa8c4ff))
     if (!m && R(34) === 0) m = { x: 20 + R(w), y: 0 }
     if (m) {
       tail.forEach((f, i) => b.spark(put, m.x + i * 2, m.y - i, i ? '╱' : '✦', f))
@@ -707,7 +773,7 @@ const BACKGROUNDS = [
     }
     for (let x = 0; x < w; x++) { b.dot(x, 16, x % 6 === 2 ? 0x4f8a50 : 0x3f7446); b.dot(x, 17, 0x33603a) }
     b.flush(put)
-    if (roomy(w)) for (const s of sparks) { s.a = (s.a + 1) % 34; b.spark(put, X + 22.5 + Math.sin(s.a / 4) * 1.6, 4.8 - s.a / 7, '·', s.a < 18 ? 0xffb050 : 0x8a5a3a) }
+    if (roomy(w)) for (const s of sparks) { s.a = (s.a + 1) % 34; b.spark(put, X + 22.5 + Math.sin(s.a / 4) * 1.6, h - 4.2 - s.a / 7, '·', s.a < 18 ? 0xffb050 : 0x8a5a3a) }
     for (const [x, y, p, c] of stars) b.spark(put, x, y, c, (t + p) % 70 < 12 ? 0xffffff : 0x74749a)
   }
 } },
@@ -750,7 +816,7 @@ const BACKGROUNDS = [
     px -= 0.22; if (px < -30) px = w + 20
     b.stamp(px, 0 + Math.round(Math.sin(t / 14) * 0.5 + 0.5), PTERO[(t >> 3) % 2], { p: 0xd88a6a })
     b.flush(put)
-    if (roomy(w)) for (let i = 0; i < 4; i++) { const a = (t / 60 + i / 4) % 1; b.spark(put, X + 25 + a * 5 + Math.sin(a * 9), 2 - a * 2.4, a < 0.4 ? 'o' : '°', 0x9a94a4) }
+    if (roomy(w)) for (let i = 0; i < 4; i++) { const a = (t / 60 + i / 4) % 1; b.spark(put, X + 25 + a * 5 + Math.sin(a * 9), h - 7 - a * 2.4, a < 0.4 ? 'o' : '°', 0x9a94a4) }
   }
 } },
 { id: 'xmas-village', name: 'Christmas Village', src: (w, h) => {
@@ -773,12 +839,162 @@ const BACKGROUNDS = [
     for (const f of flakes) { f.y += f.s; f.x += Math.sin((t + f.p) / 10) * 0.15; if (f.y >= h) { f.y = 0; f.x = R(w) } b.spark(put, f.x, f.y, f.p % 3 ? '·' : '*', 0xc4d4e8) }
   }
 } },
+// new backgrounds
+{ id: 'platformer', name: 'Pixel Platformer', src: (w, h) => {
+  const b = board(w, h), X = w - 33
+  const CLOUD = ['...www....', '.wwwwwww..', 'wwwwwwwwww'], COIN = [['.yy.', 'yYYy', 'yYYy', '.yy.'], ['.y.', '.Y.', '.Y.', '.y.'], ['.y', '.y', '.y', '.y']], SLIME = [['.lll.', 'lelel', 'lllll'], ['.....', '.lll.', 'lelel', 'lllll']]
+  const STAR = ['hhhhh', 'hhwhh', 'hwwwh', 'hhwhh', 'hhhhh'], FLAG = ['srrr.', 'srrrr', 'srrr.', 'sr...', 's....', 's....', 's....', 's....', 's....', 's....']
+  return (t, put) => {
+    b.clear()
+    for (let i = 0; i < w / 26; i++) { const x = ((i * 31 + 90 - t * 0.12) % (w + 24) + w + 24) % (w + 24) - 12; b.stamp(x, i % 2 ? 0 : 1, CLOUD, { w: 0x8fa6c8 }) }
+    if (roomy(w)) {
+      for (let i = 0; i < 3; i++) { const c = [0, 1, 2, 1][((t >> 2) + i) % 4]; b.stamp(X + 1 + i * 5, 7, COIN[c], { y: 0xf5c542, Y: 0xffe9a8 }) }
+      for (let i = 0; i < 3; i++) { b.rect(X + 17 + i * 5, 5, 4, 4, 0xb8683a); b.rect(X + 17 + i * 5, 5, 4, 1, 0xe0925a) }
+      b.stamp(X + 21, t % 40 < 4 ? 4 : 5, STAR, { h: 0xf5a83a, w: 0xffffff })
+      const p = t / 5 % 24, sx = p < 12 ? p : 24 - p; b.stamp(X + 4 + sx, (t >> 2) % 4 ? 13 : 12, SLIME[(t >> 2) % 4 ? 0 : 1], { l: 0x6fd06a, e: 0x1c3a20 })
+      b.stamp(X + 27, 6, FLAG, { s: 0xc4ccd8, r: t >> 3 & 1 ? 0xe5484c : 0xff7a6a })
+      b.rect(X + 19, 13, 5, 3, 0x9a5a34); b.rect(X + 19, 13, 5, 1, 0x5fb858)
+    }
+    for (let x = 0; x < w; x++) { b.dot(x, 16, x % 8 === 7 ? 0x4a9a48 : 0x6fc860); b.dot(x, 17, x % 8 === 7 ? 0x7a4428 : x % 8 === 3 ? 0xb87a4a : 0x9a5a34) }
+    b.flush(put)
+  }
+} },
+{ id: 'library', name: 'Enchanted Library', src: (w, h) => {
+  const b = board(w, h), X = w - 33, tint = [0xc84a4a, 0x3f7fb9, 0x4a9a68, 0xd8a03c, 0x8a5ab8, 0xd87a4a, 0x4aa8a8, 0xe0d0b0]
+  const books = many(3, () => { const row = []; for (let x = 1; x < 32;) { const n = 1 + R(2); if (R(9) && x + n < 33) row.push([x, n, 3 + R(2), pick(tint)]); x += n } return row })
+  const candles = many(w / 10, i => ({ x: 4 + i * 10 + R(5), y: 1 + R(3), p: R(40) })).filter(c => c.x < w - 34 || !roomy(w))
+  const BOOK = [['w.....w', 'www.www', '.wwrww.', '...r...'], ['.......', '.ww.ww.', 'wwwrwww', 'w..r..w']]
+  const dust = many(w * 0.14, () => ({ x: R(w), y: Math.random() * h, p: R(50) }))
+  let bx = w
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      b.rect(X, 0, 33, 16, 0x3a2418)
+      books.forEach((row, i) => { for (const [x, n, m, c] of row) { b.rect(X + x, 5 + i * 5 - m, n, m, c); b.dot(X + x, 6 + i * 5 - m, 0xf5e0b0) } b.rect(X, 5 + i * 5, 33, 1, 0x9a6238) })
+      b.rect(X, 0, 1, 16, 0x9a6238); b.rect(X + 16, 0, 1, 16, 0x9a6238); b.rect(X + 32, 0, 1, 16, 0x9a6238)
+      for (let y = 0; y < 16; y++) { b.dot(X + 21 - y / 5, y, 0xd8a868); b.dot(X + 25 - y / 5, y, 0xd8a868); if (y % 3 === 1) b.rect(X + 22 - y / 5, y, 3, 1, 0xd8a868) }
+    }
+    for (const c of candles) { const y = c.y + Math.round(Math.sin((t + c.p) / 14)); b.dot(c.x, y, (t + c.p) % 7 < 5 ? 0xffd060 : 0xff9a3c); b.rect(c.x, y + 1, 1, 2, 0xfbeed0) }
+    bx -= 0.35; if (bx < -30) bx = w + 20
+    b.stamp(bx, 12 + Math.round(Math.sin(t / 8)), BOOK[(t >> 2) % 2], { w: 0xfbeed0, r: 0xc84a4a })
+    for (let x = 0; x < w; x++) { b.dot(x, 16, x % 11 === 0 ? 0x5c3a20 : 0x8a5632); b.dot(x, 17, x % 11 === 5 ? 0x4a2c18 : 0x6e4326) }
+    b.flush(put)
+    for (const d of dust) { d.y -= 0.03; if (d.y < 0) d.y = h - 1.1; if (Math.sin((t + d.p) / 8) > 0) b.spark(put, d.x, d.y, '·', 0xd8b868) }
+  }
+} },
+{ id: 'launchpad', name: 'Rocket Launch', src: (w, h) => {
+  const b = board(w, h), X = w - 22, stars = many(w * 0.22, () => [R(w), R(h - 1), R(70), pick('···+')])
+  const ROCKET = ['...r...', '..rrr..', '..www..', '.wwwww.', '.wwcww.', '.wwcww.', '.wwwww.', '.wwwww.', 'rwwwwwr', 'rrwwwrr', 'r.sss.r'], smoke = []
+  return (t, put) => {
+    b.clear()
+    const c = t % 170, up = c < 70 ? 0 : Math.max(0, c - 78) ** 2 * 0.016, hot = c >= 62 && c < 122
+    if (roomy(w)) {
+      b.rect(X + 10, 2, 1, 14, 0xb8484a); b.rect(X + 13, 2, 1, 14, 0xb8484a)
+      for (let y = 2; y < 16; y++) b.dot(X + 11 + (y % 4 < 2 ? y % 2 : 1 - y % 2), y, 0x8a3438)
+      if (c < 66) { b.rect(X + 7, 5, 3, 1, 0x8f9bb0); b.rect(X + 7, 10, 3, 1, 0x8f9bb0) }
+      b.dot(X + 11, 1, t >> 3 & 1 ? 0xff5a4a : 0x6a2a2a)
+      b.rect(X - 2, 15, 18, 1, 0x7a8298)
+      if (c < 140) {
+        b.stamp(X, 4 - up, ROCKET, { r: 0xe5484c, w: 0xf0f3fa, c: 0x6fc8f0, s: 0x7a8298 })
+        if (hot) for (let i = 0; i < 4 + (t & 1); i++) b.rect(X + 2 + (i > 2), 15 - up + i, i > 2 ? 1 : 3, 1, [0xfff0a0, 0xffc040, 0xff8a2a, 0xe0561c, 0xa8321a][i])
+        if (hot && c < 100) for (let i = 0; i < 2; i++) smoke.push({ x: X + 3, y: 14, v: (Math.random() - 0.5) * 1.8, a: 0 })
+      } else if (c > 150) b.stamp(X, 4 + (170 - c) * 0.6, ROCKET, { r: 0xe5484c, w: 0xf0f3fa, c: 0x6fc8f0, s: 0x7a8298 })
+    }
+    for (const s of smoke) { s.x += s.v; s.v *= 0.94; s.y -= 0.05; s.a++; b.disc(s.x, s.y, s.a < 6 ? 1 : 1.6, s.a < 14 ? 0xd8dce8 : s.a < 24 ? 0x9aa2b4 : 0x5a6276) }
+    while (smoke.length && smoke[0].a > 34) smoke.shift()
+    for (let x = 0; x < w; x++) { b.dot(x, 16, x % 9 < 2 ? 0x5a6a58 : 0x4a5a4c); b.dot(x, 17, 0x3a483c) }
+    b.flush(put)
+    for (const [x, y, p, k] of stars) b.spark(put, x, y, k, (t + p) % 70 < 12 ? 0xffffff : 0x6a6a8c)
+  }
+} },
+{ id: 'windmill', name: 'Windmill Hill', src: (w, h) => {
+  const b = board(w, h), X = w - 25, tulip = [0xe5484c, 0xf5c542, 0xf06aa8, 0xf6f6fa, 0x9a64d6]
+  const CLOUD = ['...www...', '.wwwwwww.', 'wwwwwwwww'], seeds = many(w * 0.1, () => ({ x: R(w), y: Math.random() * h, p: R(40) }))
+  const flowers = many(w / 3, i => [i * 3 + 1, pick(tulip), R(9)])
+  return (t, put) => {
+    b.clear()
+    for (let i = 0; i < w / 34; i++) b.stamp(((i * 37 + 70 + t * 0.07) % (w + 20)) - 10, i % 2, CLOUD, { w: 0x7a8ca8 })
+    if (roomy(w)) {
+      for (let x = X - 9; x < w; x++) for (let y = 15 - Math.round(2.4 * Math.sin((x - X + 9) / (w - X + 9) * Math.PI)); y < 16; y++) b.dot(x, y, 0x3f8a4c)
+      for (let y = 5; y < 14; y++) { const n = 2 + (y - 5) * 0.28; b.rect(X + 8 - n, y, n * 2 + 1, 1, y % 4 === 3 ? 0xe0d4bc : 0xf6eedc) }
+      b.rect(X + 6, 4, 5, 1, 0xb8483c); b.rect(X + 7, 3, 3, 1, 0xd8604c); b.rect(X + 7, 11, 2, 3, 0x7a4a2c); b.rect(X + 10, 9, 1, 2, 0x6fc8f0)
+      for (let i = 0; i < 4; i++) {
+        const q = t / 13 + i * Math.PI / 2, c = Math.cos(q), s = Math.sin(q)
+        for (let r = 1; r < 8; r += 0.5) { b.dot(X + 8.5 + c * r, 5.5 + s * r, 0x9a6a40); if (r > 2) { b.dot(X + 8.5 + c * r - s * 1.1, 5.5 + s * r + c * 1.1, 0xfbeed0) } }
+      }
+      b.dot(X + 8, 5, 0x5c3a20)
+    }
+    b.rect(0, 16, w, 2, 0x3f8a4c)
+    for (const [x, c, p] of flowers) { const s = Math.sin(t / 9 + x / 6) > 0.4 ? 1 : 0; b.dot(x, 15, 0x5fb060); b.dot(x + s, 14, c); b.dot(x, 17, p % 2 ? 0x57a05c : 0x347a42) }
+    b.flush(put)
+    for (const s of seeds) { s.x += 0.25; s.y += Math.sin((t + s.p) / 9) * 0.08; if (s.x > w) { s.x = 0; s.y = Math.random() * h } b.spark(put, s.x, s.y, s.p % 3 ? '·' : '*', 0xc8d0c0) }
+  }
+} },
+{ id: 'lighthouse', name: 'Old Lighthouse', src: (w, h) => {
+  const b = board(w, h), X = w - 13, stars = many(w * 0.2, () => [R(w), R(h - 3), R(70)])
+  const TOWER = ['..rrr..', '.rrrrr.', '.kyyyk.', '.kyyyk.', 'sssssss', '.wwwww.', '.wwwww.', '.rrrrr.', '.rrrrr.', '.wwwww.', '.wwdww.', '.rrrrr.', '.rrrrr.', 'wwwwwww', 'wwwddww']
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      const q = t / 20, c = Math.cos(q), n = Math.abs(c) * 32
+      if (Math.sin(q) > -0.75) for (let d = 4; d < n; d++) for (let k = -d * 0.13; k <= d * 0.13; k++) { const v = d / 32; b.dot(X + 3 - Math.sign(c) * d, 3 + k + d * 0.05, v < 0.3 ? 0x8a8050 : v < 0.55 ? 0x5e5838 : v < 0.8 ? 0x3e3a28 : 0x28261c) }
+      for (let x = X - 6; x < w; x++) for (let y = 15 - Math.round(1.6 * Math.sin((x - X + 7) / (w - X + 7) * Math.PI)); y < 18; y++) b.dot(x, y, (x * 5 + y * 3) % 7 ? 0x4a4a5c : 0x64647a)
+      const lit = Math.abs(c) < 0.35 ? 0xffffff : 0xffd870
+      b.stamp(X, 0, TOWER, { r: 0xd8483e, w: 0xf0f0f4, y: lit, k: 0x46465c, s: 0x8f9bb0, d: 0x3a3a50 })
+    }
+    for (let x = 0; x < w; x++) {
+      const top = 15 + 0.9 * Math.sin(x / 5 - t / 8) + 0.5 * Math.sin(x / 2.3 + t / 10)
+      if (x < X - 5 + Math.sin(t / 9) || !roomy(w)) for (let y = Math.ceil(top); y < 18; y++) b.dot(x, y, y < top + 1 ? 0x9ad0e8 : y < 17 ? 0x2f5f92 : 0x234a78)
+    }
+    b.flush(put)
+    for (const [x, y, p] of stars) b.spark(put, x, y, '·', (t + p) % 70 < 12 ? 0xffffff : 0x70708e)
+  }
+} },
+{ id: 'sunset', name: 'Sunset Beach', src: (w, h) => {
+  const b = board(w, h), X = w - 19, sun = [0xffe08a, 0xffd070, 0xffc058, 0xffac4c, 0xff9648, 0xff7e4c, 0xf86a54, 0xe85a5e]
+  const PALM = ['..gg.ggg.', '.gggggggg', 'gg.gnng.g', 'g..n..g..', '...n.....', '...nn....', '....n....', '....n....', '....n....', '....nn...', '.....n...', '.....n...']
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      for (let y = 3; y < 12; y++) { const r = Math.sqrt(Math.max(0, 64 - (y - 11) ** 2)); if (y !== 8 && y !== 10) b.rect(X - r, y, r * 2 + 1, 1, sun[y - 3] ?? sun[7]) }
+      for (let i = 0; i < 3; i++) b.rect(((i * 23 + t * 0.04) % 44) + w - 44, [2, 6, 0][i], [9, 7, 6][i], 1, [0xb8607a, 0xd87a70, 0x8a4a78][i])
+    }
+    for (let x = 0; x < w; x++) for (let y = 12; y < 16; y++) {
+      const v = Math.sin(x / 2.6 + t / 7 + y * 1.9) + Math.sin(x / 6 - t / 11 + y), near = roomy(w) && Math.abs(x - X) < 9 - (y - 12)
+      b.dot(x, y, near && v > -0.2 ? 0xffb860 : v > 1.2 ? 0xe08a88 : y < 14 ? 0x6a4a84 : 0x553c74)
+    }
+    for (let x = 0; x < w; x++) { const wet = Math.sin(t / 12 + x / 14) > 0.1; b.dot(x, 16, wet ? 0xf0dcd0 : 0xe0b080); b.dot(x, 17, x % 8 === 3 ? 0xc89464 : 0xd8a470) }
+    if (roomy(w)) { b.stamp(w - 10, 4, PALM, { g: 0x3a6a4a, n: 0x6a3e30 }); b.rect(w - 36, 15, 3, 1, 0xe5484c); b.rect(w - 35, 14, 1, 1, 0xe5484c) }
+    b.flush(put)
+    for (let i = 0; i < 4; i++) { const x = (i * 27 + t * 0.22) % (w + 10) - 4; b.spark(put, x, i % 2 + Math.sin(t / 15 + i) * 0.5 + 0.5, (t >> 2) + i & 1 ? 'v' : '─', 0xd8a0a0) }
+  }
+} },
+{ id: 'black-hole', name: 'Event Horizon', src: (w, h) => {
+  const b = board(w, h), X = w - 17, Y = 8, stars = many(w * 0.26, () => [R(w), R(h), R(90), pick('···+')])
+  const gas = many(230, () => ({ q: Math.random() * 6.3, r: 6 + Math.random() ** 1.5 * 10 })), hot = [0xfff6d8, 0xffe09a, 0xffbe5a, 0xff9238, 0xe0642a, 0xa8421e, 0x6e2c1a]
+  let fall = null
+  return (t, put) => {
+    b.clear()
+    if (roomy(w)) {
+      const disk = front => { for (const g of gas) { const s = Math.sin(g.q); if (s > 0 !== front) continue; const c = Math.cos(g.q), k = Math.max(0, Math.min(6, Math.floor((g.r - 6) / 1.7 + (c > 0 ? 1 : 0)))); b.dot(X + c * g.r, Y + s * g.r * 0.22 - c * g.r * 0.12, hot[k]) } }
+      for (const g of gas) { g.q += 0.9 / g.r; g.r -= 0.012; if (g.r < 5.6) g.r = 16 }
+      disk(false)
+      for (let i = 0; i < 70; i++) { const q = i / 70 * 6.283; b.dot(X + 0.5 + Math.cos(q) * 5.7, Y + 0.5 + Math.sin(q) * 5.7, Math.sin(q * 2 + t / 9) > 0.3 ? 0xffe09a : 0xff9238) }
+      b.disc(X, Y, 4.6, 0x050507)
+      disk(true)
+      if (!fall && R(40) === 0) fall = { q: Math.random() * 6.3, r: 19 }
+      if (fall) { fall.q += 1.6 / fall.r; fall.r -= 0.32; for (let i = 0; i < 4; i++) b.dot(X + Math.cos(fall.q - i * 0.07) * (fall.r + i * 0.4), Y + Math.sin(fall.q - i * 0.07) * (fall.r + i * 0.4) * 0.6, [0xffffff, 0xa8d8ff, 0x5a88c8, 0x34508a][i]); if (fall.r < 6) fall = null }
+    }
+    b.flush(put)
+    for (const [x, y, p, c] of stars) b.spark(put, x, y, c, (t + p) % 90 < 14 ? 0xffffff : 0x64648a)
+  }
+} },
 ]
 </script>
 <script>
 // Builds the mod source (register.tsx) and the prompt for the chosen look
 const hex = n => '0x' + n.toString(16).padStart(6, '0')
-function registerSource(art, bg, hi, core) {
+function registerSource(art, bg, hi, core, spot) {
   return `// @ts-nocheck
 import type { Register } from 'claude-code'
 
@@ -792,6 +1008,8 @@ const ANIM = [
 ${(art.anim || []).map(a => '  ' + JSON.stringify(a) + ',').join('\n')}
 ]
 const BOB = ${JSON.stringify(art.bob || null)}
+// [columns from the left, rows above the ground]
+const SPOT = ${JSON.stringify(spot)}
 const GREETING = ${JSON.stringify(hi)}
 const GREETING_COLOR = '#${hex(art.color).slice(2)}'
 
@@ -801,8 +1019,7 @@ const BACKGROUND = ${bg.src.toString()}
 // Drawing
 ${core.trim()}
 
-const H = 9, ART_X = 2, TEXT_X = 26, TEXT_Y = 2, TEXT_H = 4
-const MIN_W = 48, MAX_W = 100, TICK_MS = 140
+const TEXT_H = 4, MIN_W = 48, TICK_MS = 140
 const LIVE_ID = 'site:welcome'
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
@@ -827,32 +1044,31 @@ function encode(g, r) {
 const WIDE = /[\\u1100-\\u115f\\u2e80-\\ua4cf\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe30-\\ufe6f\\uff00-\\uff60\\u{1f300}-\\u{1faff}]/u
 const cellsOf = s => [...s].reduce((n, c) => n + (WIDE.test(c) ? 2 : 1), 0)
 
+const at = {}
 let scene = null, sceneW = 0, regions = [], timer = null
 
 export const register: Register = on => {
   on('ui.render', { component: 'Welcome' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
-    const w = Math.min((e.viewport?.columns ?? 80) - 1, MAX_W)
+    const w = Math.min((e.viewport?.columns ?? 80) - 1, widest(SPOT))
     if (w < MIN_W) return next(e)
-    if (!scene || sceneW !== w) {
-      scene = makeScene(w, H, BACKGROUND, PIXELS, PALETTE, ART_X, ANIM, BOB)
-      sceneW = w
-    }
-
     const p = e.props
     const info = [p.agent, p.model, p.plan].filter(Boolean).join(' · ')
     const longest = Math.max(...['Claude Code v' + p.version, info, p.cwd || '', GREETING].map(cellsOf))
-    const textW = Math.min(longest + 2, w - TEXT_X)
-    const end = TEXT_X + textW
-    const left = { key: 'left', x0: 0, x1: TEXT_X, y0: 0, y1: H }
-    const top = { key: 'top', x0: TEXT_X, x1: w, y0: 0, y1: TEXT_Y }
-    const right = { key: 'right', x0: end, x1: w, y0: TEXT_Y, y1: TEXT_Y + TEXT_H }
-    const bottom = { key: 'bottom', x0: TEXT_X, x1: w, y0: TEXT_Y + TEXT_H, y1: H }
+    const { h: tall, tx, tw, ty } = Object.assign(at, layout(w, SPOT, longest + 2)), end = tx + tw // JSX needs the name h
+    if (!scene || sceneW !== w) {
+      scene = makeScene(w, tall, BACKGROUND, PIXELS, PALETTE, at, ANIM, BOB)
+      sceneW = w
+    }
+    const left = { key: 'left', x0: 0, x1: tx, y0: 0, y1: tall }
+    const top = { key: 'top', x0: tx, x1: end, y0: 0, y1: ty }
+    const bottom = { key: 'bottom', x0: tx, x1: end, y0: ty + TEXT_H, y1: tall }
+    const right = { key: 'right', x0: end, x1: w, y0: 0, y1: tall }
     const g = scene()
 
     // Only the live header moves. It stops when it leaves the screen and starts again when redrawn
     if (p.isLive && e.requestId === LIVE_ID) {
-      regions = end < w ? [left, top, right, bottom] : [left, top, bottom]
+      regions = end < w ? [left, top, bottom, right] : [left, top, bottom]
       if (!timer) {
         let misses = 0
         const mine = $.clock.every(TICK_MS, async () => {
@@ -873,22 +1089,18 @@ export const register: Register = on => {
     return (
       <Box flexDirection="row">
         {raster(left)}
-        <Box flexDirection="column" width={w - TEXT_X}>
+        <Box flexDirection="column" width={tw}>
           {raster(top)}
-          <Box flexDirection="row">
-            <Box flexDirection="column" width={textW}>
-              <Text wrap="truncate-end">
-                <Text bold>Claude Code</Text>
-                <Text dimColor> v{p.version}</Text>
-              </Text>
-              <Text dimColor wrap="truncate-end">{info || ' '}</Text>
-              <Text dimColor wrap="truncate-end">{p.cwd || ' '}</Text>
-              <Text bold color={GREETING_COLOR} wrap="truncate-end">{GREETING || ' '}</Text>
-            </Box>
-            {end < w ? raster(right) : null}
-          </Box>
+          <Text wrap="truncate-end">
+            <Text bold>Claude Code</Text>
+            <Text dimColor> v{p.version}</Text>
+          </Text>
+          <Text dimColor wrap="truncate-end">{info || ' '}</Text>
+          <Text dimColor wrap="truncate-end">{p.cwd || ' '}</Text>
+          <Text bold color={GREETING_COLOR} wrap="truncate-end">{GREETING || ' '}</Text>
           {raster(bottom)}
         </Box>
+        {end < w ? raster(right) : null}
       </Box>
     )
   })
@@ -951,9 +1163,19 @@ El código de abajo está terminado, con el dibujo y el movimiento ya ajustados,
 - Si hay otro mod activo que cambie el logo de la pantalla de inicio, se solaparán, así que desactívalo con \`claude plugin disable\`. No lo borres.
 - Cuando termines, dime que escriba /reload-plugins.`],
 }
-function promptText(art, bg, hi, core, lang = 'en') {
+// Added when the position was changed
+const SPOT_LINE = {
+  en: (x, y) => `The character is placed ${x} columns from the left and ${y} rows above the ground. That is SPOT in the code, so keep it as it is.`,
+  ko: (x, y) => `캐릭터 위치는 왼쪽에서 ${x}칸, 바닥에서 ${y}줄 위로 맞춰 뒀어. 코드의 SPOT 값이니까 그대로 둬.`,
+  ja: (x, y) => `キャラクターの位置は左から${x}文字、地面から${y}行上に設定してあります。コードの SPOT の値なので、そのままにしてください。`,
+  zh: (x, y) => `角色位置为左起 ${x} 列、离地 ${y} 行。这就是代码中的 SPOT，请保持不变。`,
+  es: (x, y) => `El personaje está a ${x} columnas de la izquierda y ${y} filas sobre el suelo. Es el valor SPOT del código, así que déjalo como está.`,
+}
+const SPOT = [2, 0] // the usual place
+const moved = spot => spot.some((v, i) => v !== SPOT[i])
+function promptText(art, bg, hi, core, spot, lang = 'en') {
   const [open, install] = STEPS[lang](nameOf(art, lang), nameOf(bg, lang))
-  return `${open}
+  return `${open}${moved(spot) ? '\n' + SPOT_LINE[lang](...spot) : ''}
 
 1) .claude-plugin/plugin.json
 \`\`\`json
@@ -967,7 +1189,7 @@ function promptText(art, bg, hi, core, lang = 'en') {
 
 3) hooks/register.tsx
 \`\`\`tsx
-${registerSource(art, bg, hi, core)}\`\`\`
+${registerSource(art, bg, hi, core, spot)}\`\`\`
 
 ${install}
 `
@@ -981,7 +1203,7 @@ const ARTS = [
 {"id":"tree","name":"Christmas Tree","hi":"Twinkle, twinkle","color":16106818,"px":["..........aa..........",".........aaaa.........","..........aa..........",".........bbbb.........","........bcbbbb........",".......bbbbbdbb.......",".....ebcbbbbbbfbe.....","......bbggggggbb......","......bghgggghgb......","......bghgggghgb......","....ebgiggggggigbe....","....bbcbbbfbbbdbbb....","...bbdbbbbbfbbbcbbb...","..ebfbbbbcbbbdbbbfbe..",".......j.j..j.j.......",".......k.k..k.k......."],"pal":{"a":16106818,"b":3120727,"c":13186111,"d":4161497,"e":16185082,"f":14264366,"g":14251863,"h":2758418,"i":16752061,"j":9067058,"k":9067058,"l":16747136,"m":10934527,"n":16773280},"anim":[[49,[46,47,[[8,8,"g"],[8,13,"g"]]]],[24,[0,8,[[4,9,"l"],[6,7,"l"],[11,6,"l"],[12,15,"l"],[13,9,"l"]]],[8,16,[[5,12,"m"],[11,14,"m"],[12,5,"m"],[13,13,"m"]]],[16,24,[[6,14,"n"],[11,10,"n"],[12,11,"n"],[13,4,"n"],[13,17,"n"]]]]]},
 {"id":"wizard","name":"Grand Wizard","hi":"Begone, bugs!","color":12035312,"px":["............bb........",".........bbbb.........","........bbybbb....ccc.",".......bbbbbybb...cwc.",".......yyyyyyyy...ccc.","...bbbbbbbbbbbbbbbbn..","......oooooooooo...n..","......ooeooooeoo...n..","......ooeooooeoo...n..","......ooowwwwooo...n..","....bbowwwuuwwwobb.n..","....obbwwwwwwwwbbo.n..","......bbwwwwwwbb...n..","......bbbwwwwbbb...n..","......bbbbbbbbbb...n..",".......k.k..k.k....n.."],"pal":{"b":4161497,"y":16106818,"c":9428210,"w":16185082,"n":9067058,"o":14251863,"e":2758418,"k":4605532,"u":11030323},"anim":[[46,[43,45,[[7,8,"o"],[7,13,"o"]]]]]},
 {"id":"witch","name":"Little Witch","hi":"Trick or Treat","color":10118102,"px":[".............vv.......","...........vvv........",".........vvvv.........","........vvvvvv........",".......qqqyyqqq.......","...vvvvvvvvvvvvvvvv...",".....qooooooooooq..n..",".....qooooooooooq..n..",".....qooeooooeooq..n..",".....qopeooooepoq..n..","....VVooooooooooVV.n..","....oVVVVVVVVVVVVo.n..","......VVVVyyVVVV..yyy.","......VVVVVVVVVV..yYy.","......VVVVVVVVVV..yYy.",".......k.k..k.k...yYy."],"pal":{"v":10118102,"q":16751164,"y":16106818,"o":14251863,"n":9067058,"e":2758418,"p":16752061,"V":6964646,"Y":13212190,"k":4605532},"anim":[[44,[41,43,[[8,8,"o"],[8,13,"o"]]]]]},
-{"id":"ghost-sleep","name":"Sleepy Ghost","hi":"5 more minutes...","color":4161497,"px":["......................",".........aaaba........","........aabbaaaa......",".......abbaabbaaaa....","......bbbbbbbbbb.a....","......cccccccccc.cc...","......cccccccccc.cc...","......ccdccccdcc......","......ccdccccdcc......","......ceccccccec......","....ccccccffcccccc....","....cccccccccccccc....","......cccccccccc......","......cccccccccc......","......cccccccccc......","......cc.cccc.cc......"],"pal":{"a":4161497,"b":9428210,"c":16185082,"d":2758418,"e":16752061,"f":1973800,"g":9417973},"anim":[[40,[37,38,[[7,8,"c"],[7,13,"c"]]]],[36,[12,18,[[4,20,"g"]]],[18,32,[[1,19,"ggg"],[2,21,"g"],[3,20,"g"],[4,19,"ggg"]]]]],"bob":[32,16,32]},
+{"id":"ghost-sleep","name":"Sleepy Ghost","hi":"5 more minutes...","color":4161497,"px":["......................",".........bbbbb........","........bbbbybbb......",".......bbybbbbbbb.....","......bbbbbbbbbb.bb...",".....cccccccccccc.ww..",".....wwwwwwwwwwww.ww..",".....wwooooooooww.....",".....wwooooooooWw.....",".....wweeooooeeWw.....","...wwwwpoouuoopwwWw...","...wwwwwoooooowwwWw...",".....wwwwwwwwwwWw.....",".....wwwwwwwwwwWw.....",".....wwowowwowoWw.....",".......o.o..o.o......."],"pal":{"b":4161497,"y":16106818,"c":9428210,"w":16185082,"o":14251863,"W":12897496,"e":2758418,"p":16752061,"u":11030331},"anim":[[44,[41,43,[[9,8,"e"],[9,13,"e"]]]],[48,[0,14,[[6,20,"c"]]],[14,28,[[3,19,"cc"],[4,20,"c"],[5,20,"c"]]],[28,42,[[0,19,"ccc"],[1,20,"c"],[2,19,"ccc"]]]],[96,[80,88,[[8,8,"e"],[9,7,"oe"]]]]],"bob":[32,16,32]},
 {"id":"snow-classic","name":"Snowman","hi":"Commit before I melt","color":9428210,"px":["......................","........kkkkkk........","........kkkkkk........","........rrrrrr........","......kkkkkkkkkk......",".......wwwwwwww.......","......wwwwwwwwww......","......wwewwwwewd......","......wwewqqwewd......","......wwwwwQwwwd......","...n..rrrrrrrrrr..n...","....nnwwwzzwrRwdnn....","......wwwwwwrRwd......","......wwwzzwwRwd......","......wwwwwwwwwd......",".......dddddddd......."],"pal":{"k":4605532,"r":15017516,"w":16185082,"d":12832998,"z":1973800,"q":16751164,"Q":14706202,"n":9067058,"R":11015712,"e":2758418},"anim":[[45,[42,44,[[7,8,"w"],[7,13,"w"]]]]]},
 {"id":"alien","name":"Little Alien","hi":"Take me to your repo","color":9426539,"px":[".....aa........aa.....",".....aa........aa.....",".......b......b.......","........b....b........",".......cccccccc.......","......cccccccccc......",".....cccccccccccc.....",".....cdeccccccdec.....",".....ceeecccceeec.....",".....cceecccceecc.....","......cfccccccfc......","....gggccbbbbccggg....","....ccggggggggggcc....","......gggghhgggg......",".......c.c..c.c.......",".......c.c..c.c......."],"pal":{"a":16744370,"b":5938760,"c":9426539,"d":16185082,"e":1713203,"f":16753592,"g":9072608,"h":16106818},"anim":[[36,[9,18,[[0,4,"...."],[1,4,"...."],[0,14,"...."],[1,14,"...."],[2,6,".."],[2,14,".."],[0,4,"aa"],[1,4,"aa"],[0,14,"aa"],[1,14,"aa"],[2,6,"b"],[2,14,"b"]]],[27,36,[[0,4,"...."],[1,4,"...."],[0,14,"...."],[1,14,"...."],[2,6,".."],[2,14,".."],[0,6,"aa"],[1,6,"aa"],[0,16,"aa"],[1,16,"aa"],[2,7,"b"],[2,15,"b"]]]],[53,[50,52,[[7,6,"cc"],[8,6,"ccc"],[9,7,"ee"],[7,14,"cc"],[8,13,"ccc"],[9,13,"ee"]]]]]},
 {"id":"duck-ring","name":"Duck Float","hi":"Out of office","color":16239423,"px":["......................","......................",".......aaaaaaaa.......","......aabaaaabaa......","......acddccddca......","......eeeeeeeeee.fff..","......eegeeeegee.fgfhh","......eegeeeegee.fffhh","......eieeeeeeie.fff..","....eeeeeeeeeeeeefff..","...ffffffffffffffff...","..fffbfffbfffbfffbff..","..ffffffffffffffffff..","....ffffffffffffff....","jjkkjjjkkjjjjkkjjjkkjj",".jjjjjjjjjjjjjjjjjjjj."],"pal":{"a":5214192,"b":16185082,"c":3096422,"d":10479871,"e":14251863,"f":16239423,"g":2758418,"h":16747050,"i":16752061,"j":4165584,"k":10476786},"anim":[[46,[43,44,[[6,8,"e"],[6,13,"e"]]]],[24,[8,16,[[14,0,"jjjkkjjjkkjjkkjjjkkjjj"]]],[16,24,[[14,0,"kjjjkkjjjkkkkjjjkkjjjk"]]]]]},
@@ -991,7 +1213,7 @@ const ARTS = [
 {"id":"octopus","name":"Takoyaki Octopus","hi":"8 arms, 0 bugs","color":15757711,"px":["......................","........aaaaaa........","......aaaaaaaaaa......",".....aaaaaaaaaaaabb...",".c...bbbbbddbbbbbb....",".ee..bbbbbddbbbbbb....",".ee..aaaaaaaaaaaabb...",".c...aaafaaaafaaa.....",".ee..aaafaaaafaaa.....",".ee..aggaahhaagga.....",".c...aaaaaaaaaaaa.....",".ca..aaaaaaaaaaaa..a..","..aaaaaaaaaaaaaaaaaa..","...aa.aa.aaaa.aa.aa...","..aa.aa..a..a..aa.aa..","..i..i..ii..ii..i..i.."],"pal":{"a":15757711,"b":16185082,"c":13217936,"d":15016748,"e":14259532,"f":2758418,"g":16757700,"h":12863596,"i":16761551},"anim":[[44,[41,42,[[7,8,"a"],[7,13,"a"]]]],[24,[12,24,[[13,0,"..aaa.aa.aaaa.aa.aaa.."],[14,0,".aa..aa.a....a.aa..aa."],[15,0,".i...i..ii..ii..i...i."]]]]]},
 {"id":"dino","name":"Dino Pajamas","hi":"Rawr means hello","color":7127152,"px":["..........aa..........","........bbaabb........",".......bbbbbbbb.......","......bbbbbbbbbb......",".....bbcdbbbbdcbb.....",".....bbbbbbbbbbbb.....",".....bcbcbccbcbcb.....",".....beeeeeeeeeeb.....",".....beedeeeedeeb.....",".....beedeeeedeeb.....",".....befeeeeeefeb.....","....bbbbbbbbbbbbbb..b.","....eebggggggggbeebba.",".....bbggggggggbb.....","......bb.b..b.bbbb....","......ee.e..e.ee......"],"pal":{"a":16754749,"b":5614944,"c":16185082,"d":2758418,"e":14251863,"f":16752061,"g":13232288},"anim":[[46,[43,44,[[8,8,"e"],[8,13,"e"]]]],[28,[14,28,[[11,20,"."],[12,18,"..."],[13,17,"bbbba"],[14,16,"bbb"]]]]]},
 {"id":"shark","name":"Shark Hood","hi":"Just a small byte","color":8366292,"px":["...........aa.........",".........aaaa.........",".......aaaaaaaa.......","......aaaaaaaaaa......",".....abcaaaaaacba.....",".....aaaaaaaaaaaa.....",".....bdbdbddbdbdb.....",".....deeeeeeeeeed.....",".....deeceeeeceed.....",".....defceeeecfed.....",".....dbdbdbbdbdbd.....","...aaaabbbbbbbbaaaaaa.","..aaa.abbbbbbbba.aaa..",".....aabbbbbbbbaaaa...",".......e.e..e.e....a..",".......e.e..e.e......."],"pal":{"a":7314120,"b":16185082,"c":2758418,"d":11547722,"e":14251863,"f":16752061,"g":10476786},"anim":[[45,[42,43,[[8,8,"e"],[8,13,"e"]]]],[22,[11,22,[[11,19,"a."],[10,19,"aa"],[14,19,"."],[13,19,"a"]]]],[40,[0,6,[[9,2,"g"]]],[6,12,[[7,1,"g"]]],[12,18,[[5,2,"g"]]],[18,24,[[3,1,"g"]]]]]},
-{"id":"penguin","name":"Scarf Penguin","hi":"Chill mode: on","color":9417973,"px":["..........a.a.........",".......aaaaaaaa.......","......aaaaaaaaaa......",".....aaaaaaaaaaaa.....",".....aaaaaaaaaaaa.....",".....abbbaaaabbba.....",".....abbbbbbbbbba.....",".....abbcbbbbcbba.....",".....abbcbddbcbba.....",".....abebddddbeba.....",".....ffffffffffff.....","...aaaffbbbbbfffaaa...","...aa.abbbbbbffa.aa...","......abbbbbbfba......","......aabbbbbbaa......",".....dddd....dddd....."],"pal":{"a":4872844,"b":16185082,"c":1711146,"d":16751150,"e":16752061,"f":15016748},"anim":[[44,[41,42,[[7,8,"b"],[7,13,"b"]]]],[52,[30,33,[[10,3,"aa"],[12,3,".."],[10,17,"aa"],[12,17,".."]]],[36,39,[[10,3,"aa"],[12,3,".."],[10,17,"aa"],[12,17,".."]]]]]},
+{"id":"penguin","name":"Scarf Penguin","hi":"Chill mode: on","color":9428210,"px":["......................","......................","..........B.B.........","........BBBBBB........","......BBBBBBBBBB......",".....BBBBBBBBBBBB.....",".....BBBooBBooBBB.....",".....BooooooooooB.....",".....BooeooooeooB.....",".....BopeoyyoepoB.....","....rrrRrrrRrrrRrr....","..BBBBwwwwwwwrrwBBBB..","..BB.BwwwwwwwrrwB.BB..",".....BBwwwwwwRRBB.....",".......y.y..y.y.......","......yyyy..yyyy......"],"pal":{"B":2838430,"o":14251863,"e":2758418,"p":16752061,"y":16106818,"r":15017516,"R":10689060,"w":16185082},"anim":[[40,[37,39,[[8,8,"o"],[8,13,"o"]]]],[40,[22,25,[[10,2,"BB"],[10,18,"BB"],[12,2,".."],[12,18,".."]]],[28,31,[[10,2,"BB"],[10,18,"BB"],[12,2,".."],[12,18,".."]]]],[20,[10,20,[[12,13,"wrr"],[13,13,"wRRB"]]]]]},
 {"id":"astronaut","name":"Astronaut","hi":"To the moon","color":9428210,"px":["..................a...",".......bbbbbbbb.......",".a...bbbbbbbbbbbb.....","....bbccccccccccbb....","....bcccccccccdccb....","....bceeeeeeeeeecb....","....bceefeeeefeecb....","....bceefeeeefeecb..a.","....bcegeeeeeegecb....","....bbccccccccccbb....",".a...hhhhhhhhhhhh.....","...bibhbbbbbbbbhbbb...","...hh.bbbibjbkbb.hh...","......bbbbbbbbbb......",".......b.b..b.b.......",".......h.h..h.h......."],"pal":{"a":16769162,"b":16185082,"c":3889798,"d":12576506,"e":14251863,"f":2758418,"g":16752061,"h":11844811,"i":15016748,"j":8178010,"k":4161497,"l":9075792},"anim":[[47,[44,45,[[6,8,"e"],[6,13,"e"]]]],[34,[0,10,[[2,1,"l"]]],[17,27,[[7,20,"l"]]]]],"bob":[40,20,40]},
 {"id":"fried-egg","name":"Fried Egg","hi":"Sunny side up","color":16762414,"px":["......................",".........aaaa.........","........aaaaaa........",".......abaaaaaa.......",".....ccaaaaaaaacc.....","...ccdcaaaaaaaaccccc..","..ccccccccccccdccccc..","...ccccccdccccccccc...","....cceecceecceecc....","....c.eefeeeefee......","......eefeeeefee......","....eeegeeeeeegeee....","....eeeeeeeeeeeeee....","......eeeeeeeeee......",".......e.e..e.e.......",".......e.e..e.e......."],"pal":{"a":16762414,"b":16773288,"c":16185082,"d":9075320,"e":14251863,"f":2758418,"g":16752061},"anim":[[43,[40,41,[[9,8,"e"],[9,13,"e"]]]],[46,[30,32,[[1,9,"...."],[3,6,"a"],[3,15,"a"]]],[34,36,[[1,9,"...."],[3,6,"a"],[3,15,"a"]]]]]},
 {"id":"box","name":"Delivery Box","hi":"Handle with care","color":14725232,"px":["......................","......................","......aaaaaaaaaa......","......aaaaaaaaaa......","......aabaaaabaa......","......aabaaaabaa......","......acaaaaaaca......",".dd...aaaaaaaaaa...dd.","..ddd.aaaaaaaaaa.ddd..","...eeaaeeeffeeeaaee...","...eeaaeeeffeeeaaee...","...eegegeeffeehhhee...","...eegggeeffeehihee...","...eeegeeeffeeeeeee...","...eeeeeeeffeeeeeee...","...eeeeeeeffeeeeeee..."],"pal":{"a":14251863,"b":2758418,"c":16752061,"d":10120764,"e":13212254,"f":15520672,"g":15020860,"h":16185082,"i":5591914},"anim":[[29,[26,27,[[4,8,"a"],[4,13,"a"]]]],[60,[34,36,[[2,0,"......................"],[3,0,"......aaaaaaaaaa......"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aabaaaabaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...acaaaaaaca...dd."],[8,0,"..ddd.aaaaaaaaaa.ddd.."]]],[36,48,[[2,0,"......................"],[3,0,"......................"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aaaaaaaaaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...aabaaaabaa...dd."],[8,0,"..ddd.acaaaaaaca.ddd.."]]],[48,50,[[2,0,"......................"],[3,0,"......aaaaaaaaaa......"],[4,0,"......aaaaaaaaaa......"],[5,0,"......aabaaaabaa......"],[6,0,"......aabaaaabaa......"],[7,0,".dd...acaaaaaaca...dd."],[8,0,"..ddd.aaaaaaaaaa.ddd.."]]]]]},
@@ -1001,7 +1223,29 @@ const ARTS = [
 {"id":"fox","name":"Little Fox","hi":"What does it say?","color":16749640,"px":["......................",".....a..........a.....",".....aa........aa.....",".....bcb......bcb.....",".....bbbbbbbbbbbb.....",".....bbbbbbbbbbbb.....",".....bbbbbbbbbbbb.....",".....bbbdbbbbdbbb...e.",".....bbbdbbbbdbbb..ee.",".....eeeebbbbeeee..eee","......eeeeaaeeee..bbbb","....bbbbbeeeebbbbbbbbb","....aabeeeeeeeebaabbb.","......beeeeeeeebbbbb..",".......a.a..a.a.bb....",".......a.a..a.a......."],"pal":{"a":5914696,"b":15762490,"c":16752061,"d":2758418,"e":16773856},"anim":[[43,[40,41,[[7,8,"b"],[7,13,"b"]]]],[28,[14,28,[[7,18,"e.."],[8,18,"ee."],[9,18,"eee."]]]],[58,[40,42,[[1,5,"."],[1,4,"a"]]]]]},
 {"id":"owl","name":"Night Owl","hi":"Night owl mode","color":14264428,"px":["......................",".....a..........a..b..",".b...aa.aaaaaa.aa.....",".....aaaaaaaaaaaa.....","....aacccaaaacccaa....","....acccccaaccccca....","....acccdcaaccdcca....","....accddceecddcca....","....aacccaeeacccaa....","...faaaaaaaaaaaaaaf...","...fagghgghhgghggaf...","..ffaghgghgghgghgaff..","..ffagghgghhgghggaff..",".i.faggggggggggggaf...",".i..faaaaaaaaaaaaf..i.",".jjjjjeeejjjjeeejjjjj."],"pal":{"a":11039818,"b":16769162,"c":16185082,"d":2758418,"e":16754749,"f":8015920,"g":15257504,"h":12094552,"i":5614944,"j":8016438},"anim":[[76,[18,30,[[6,6,"cdc"],[7,6,"ddc"],[6,12,"cdc"],[7,12,"ddc"]]],[38,50,[[6,7,"ccd"],[7,7,"cdd"],[6,13,"ccd"],[7,13,"cdd"]]],[64,66,[[4,0,"....aaaaaaaaaaaaaa...."],[5,0,"....aaaaaaaaaaaaaa...."],[6,0,"....aaaaaaaaaaaaaa...."],[7,0,"....afffffeefffffa...."]]]]]},
 {"id":"sheep","name":"Fluffy Sheep","hi":"Count me in","color":16185082,"px":["......................","......ww.wwww.ww......","....wwwwwwwwwwwwww....","...wwwWwwwWWwwwWwww...","...wwwwwwwwwwwwwwww...","..OOwwwwwwwwwwwwwwOO..","..OOwwoooooooooowwOO..","....wwooeooooeooww....","...wwwooeooooeoowww...","...wwwopoooooopowww...","..wwwwwoooooooowwwww..","..wwWwwwwwwwwwwwwWww..","..wwwwwWwwwwwwWwwwww..","...wwwwwwWwwWwwwwww...",".......k.k..k.k.......",".......k.k..k.k......."],"pal":{"o":14251863,"e":2758418,"p":16752061,"w":16185082,"W":12897244,"O":11557440,"k":6969950},"anim":[[46,[43,45,[[7,8,"o"],[7,13,"o"]]]]]},
-{"id":"ufo","name":"UFO Pilot","hi":"Just visiting","color":10481856,"px":["......aaaaaaaaaa......",".....abbbbbbbbcba.....",".....abbbbbbbbbba.....",".....abbdbbbbdbba.....",".....abbdbbbbdbba.....",".....abebbbbbbeba.....","....ffffffffffffff....","..ffffffffffffffffff..","gghgghgghgggghgghgghgg","..gggggggggggggggggg..",".....gggggggggggg.....",".....iiiiiiiiiiii.....",".....iiiiiiiiiiii.....","....iiiiiiiiiiiiii....","....iiiiiiiiiiiiii....","...iiiiiiiiiiiiiiii..."],"pal":{"a":10476786,"b":14251863,"c":16185082,"d":2758418,"e":16752061,"f":12897500,"g":8753320,"h":14266442,"i":5200436,"j":16769162,"k":3814464},"anim":[[45,[42,43,[[3,8,"b"],[3,13,"b"]]]],[24,[0,12,[[8,2,"j"],[8,8,"j"],[8,16,"j"]]],[12,24,[[8,5,"j"],[8,13,"j"],[8,19,"j"]]]],[40,[0,20,[[12,7,"kc"],[13,7,"ecckkcc"],[14,9,"cckcc"],[15,9,"k"],[15,12,"k"]]],[20,40,[[11,7,"kc"],[12,7,"ecckkcc"],[13,9,"cckcc"],[14,9,"k"],[14,12,"k"]]]]]}
+{"id":"ufo","name":"UFO Pilot","hi":"Just visiting","color":10481856,"px":["......aaaaaaaaaa......",".....abbbbbbbbcba.....",".....abbbbbbbbbba.....",".....abbdbbbbdbba.....",".....abbdbbbbdbba.....",".....abebbbbbbeba.....","....ffffffffffffff....","..ffffffffffffffffff..","gghgghgghgggghgghgghgg","..gggggggggggggggggg..",".....gggggggggggg.....",".....iiiiiiiiiiii.....",".....iiiiiiiiiiii.....","....iiiiiiiiiiiiii....","....iiiiiiiiiiiiii....","...iiiiiiiiiiiiiiii..."],"pal":{"a":10476786,"b":14251863,"c":16185082,"d":2758418,"e":16752061,"f":12897500,"g":8753320,"h":14266442,"i":5200436,"j":16769162,"k":3814464},"anim":[[45,[42,43,[[3,8,"b"],[3,13,"b"]]]],[24,[0,12,[[8,2,"j"],[8,8,"j"],[8,16,"j"]]],[12,24,[[8,5,"j"],[8,13,"j"],[8,19,"j"]]]],[40,[0,20,[[12,7,"kc"],[13,7,"ecckkcc"],[14,9,"cckcc"],[15,9,"k"],[15,12,"k"]]],[20,40,[[11,7,"kc"],[12,7,"ecckkcc"],[13,9,"cckcc"],[14,9,"k"],[14,12,"k"]]]]]},
+// new characters
+{"id":"painter","name":"Painter","hi":"Happy little commits","color":9428210,"px":["......................","......................","............R.........",".......rrrrrrrr.......",".....rrrrrrrrrrrr.....",".....RRRRRRRRRRR......","......oooooooooo......","......oooooooooo...b..","......ooeooooeoo...b..",".TTT..opeooooepo...s..","TrTbTooooooooooooo.n..","TTyTToooooooooooooon..",".TTT..wwwwwwwwww...n..","......BBBBBBBBBB...n..",".......o.o..o.o.......",".......o.o..o.o......."],"pal":{"R":10689060,"r":15017516,"o":14251863,"b":4161497,"e":2758418,"T":16508608,"p":16752061,"s":9411504,"n":9067058,"y":16106818,"w":16185082,"B":2838430},"anim":[[47,[44,46,[[8,8,"o"],[8,13,"o"]]]],[45,[15,30,[[7,19,"y"],[8,19,"y"]]],[30,45,[[7,19,"r"],[8,19,"r"]]]]]},
+{"id":"builder","name":"Site Foreman","hi":"Build in progress","color":16106818,"px":["......................","........yyyyyy........",".......yyywwyyy.......","......yyyywwyyyy......","......yyyywwyyyy......","....YYYYYYYYYYYYYY....","......oooooooooo......","......oooooooooo.sssss","......ooeooooeoo.sssss","......ooeooooeoo...n..","....oollloooolllooon..","....oowwwwwwwwwwoo.n..","......llllllllll...n..","......llllllllll......",".......o.o..o.o.......",".......n.n..n.n......."],"pal":{"y":16106818,"w":16185082,"Y":12880420,"o":14251863,"s":9411504,"e":2758418,"n":9067058,"l":9426539},"anim":[[43,[40,42,[[8,8,"o"],[8,13,"o"]]]],[16,[8,14,[[6,17,"sssss"],[8,17,"..n.."]]]]]},
+{"id":"doctor","name":"Bug Doctor","hi":"The bug is benign","color":9428210,"px":["......................","......................","......................","......................",".........ssss.........","......kkkscwskkk......","......ooosccsooo......","......oooossoooo......","......ooeooooeoo......","......opeooooepo......","....wwwwkooookwwww.sss","....oowwwkwwkwwwoRRRRR","......wwwwkkwwww.rrwrr","......wwwwsswwww.rwwwr",".......o.o..o.o..rrwrr",".......o.o..o.o..RRRRR"],"pal":{"s":9411504,"k":4605532,"c":9428210,"w":16185082,"o":14251863,"e":2758418,"p":16752061,"R":10689060,"r":15017516},"anim":[[50,[47,49,[[8,8,"o"],[8,13,"o"]]]],[36,[20,24,[[5,10,"ww"],[6,10,"ww"]]]]]},
+{"id":"aviator","name":"Ace Pilot","hi":"Cleared for takeoff","color":15017516,"px":["......................","......................",".......nnnnnnnn.......","......nnnnnnnnnn......","......sccsNNsccs......","......sccsNNsccs......","......nnnnnnnnnn......","......noooooooon......","......noeooooeon......",".rrrr.npeooooepn......","rr..rrrrrrrrrrrroo....","....oonnnnyynnnnoo....","......nnnnyynnnn......","......TTTTTTTTTT......",".......o.o..o.o.......",".......n.n..n.n......."],"pal":{"n":9067058,"s":9411504,"c":9428210,"N":6044192,"o":14251863,"e":2758418,"r":15017516,"p":16752061,"y":16106818,"T":16508608},"anim":[[49,[46,48,[[8,8,"o"],[8,13,"o"]]]],[12,[4,8,[[9,0,"......"],[10,0,".rrrr"],[11,0,"rr.."]]],[8,12,[[9,0,"......"],[10,0,"..rrr"],[11,0,".rr."],[12,0,"rr"]]]]]},
+{"id":"overtime","name":"Overtime Hero","hi":"One last commit...","color":9428210,"px":["......................","......................","......................","......................","......................","......oooooooooo......","......BBbBBbBBbBBb....","......oooooooooo.BB...","......ooeooooeoo.bb...","......oxeooooexo.B....","....ccccckWWkccccc....","....ooccccWWccccoo....","......cccccccccc..NNN.","......kkkkkkkkkk.nnnnn",".......k.k..k.k..nnynn",".......k.k..k.k..nnnnn"],"pal":{"o":14251863,"B":2838430,"b":4161497,"e":2758418,"x":12081726,"c":9428210,"k":4605532,"W":12897496,"N":6044192,"n":9067058,"y":16106818},"anim":[[45,[42,44,[[8,8,"o"],[8,13,"o"]]]],[56,[28,50,[[8,8,"o"],[8,13,"o"]]],[30,40,[[3,17,"cc"],[4,17,"cc"]]],[40,50,[[0,18,"ccc"],[1,19,"c"],[2,18,"ccc"],[4,17,"c"]]]]]},
+{"id":"viking","name":"Viking","hi":"Raid the backlog","color":16106818,"px":["......................","...TT............TT...","...TTT..ssssss..TTT...","....TTssssyyssssTT....","......ssssyyssss...nW.","......YYYYYYYYYY...nWW","......oooooooooo...nWW","......oooooooooo...nWW","......ooeooooeoo...nW.","......ooeooooeoo...n..","....ooyyyyyyyyyyooon..","....ooyyyyuuyyyyoo.n..","......nyyyyyyyyn...n..","......nnyyyyyynn...n..",".......o.o..o.o.......",".......n.n..n.n......."],"pal":{"T":16508608,"s":9411504,"y":16106818,"n":9067058,"W":12897496,"Y":12880420,"o":14251863,"e":2758418,"u":11030331},"anim":[[41,[38,40,[[8,8,"o"],[8,13,"o"]]]],[40,[18,21,[[5,20,"sW"]]],[21,24,[[6,20,"ss"]]],[24,27,[[7,20,"Ws"]]]]]},
+{"id":"samurai","name":"Samurai","hi":"One clean cut","color":15017516,"px":[".....y..........y.....",".....yy........yy.....","......yyy....yyy......","......kkyyyyyykk....W.","......kkkkyykkkk....W.","....kkkkkkkkkkkkkk..W.","...rrrkkkkkkkkkkrrr.W.","...rrroooooooooorrr.W.","....rrooeooooeoorr..W.","......ooeooooeoo....W.","....oorrrrrrrrrroooyyy","....ooRrRrRrRrRroo..n.","......rrrryyrrrr....n.","......RRrrRRrrRR......",".......o.o..o.o.......",".......k.k..k.k......."],"pal":{"y":16106818,"k":4605532,"W":12897496,"r":15017516,"o":14251863,"e":2758418,"R":10689060,"n":9067058,"c":9428210},"anim":[[48,[45,47,[[8,8,"o"],[8,13,"o"]]]],[36,[14,16,[[9,20,"c"]]],[15,17,[[8,20,"c"]]],[16,18,[[7,20,"c"]]],[17,19,[[6,20,"c"]]],[18,20,[[5,20,"c"]]],[19,21,[[4,20,"c"]]],[20,22,[[3,20,"c"]]]]]},
+{"id":"devil","name":"Little Devil","hi":"Push to main. Do it.","color":15017516,"px":["......................","......................","......................",".....r..........r.....",".....rr........rr.....","......rr......rr.r.r.r","......oooooooooo.r.r.r","......oooooooooo.rrrrr",".r....ooeooooeoo...R..","rrr...ooeooooeoo...R..",".r..oooooouuwooooooR..",".r..oooooooooooooo.R..","..r...rrrrrrrrrr...R..","...rrrrrrrrrrrrr...R..",".......o.o..o.o....R..",".......R.R..R.R......."],"pal":{"r":15017516,"o":14251863,"e":2758418,"R":10689060,"u":11030331,"w":16185082},"anim":[[47,[44,46,[[8,8,"o"],[8,13,"o"]]]],[20,[10,20,[[8,0,"..r."],[9,0,".rrr"],[10,0,"..r."],[11,0,"..r."]]]]]},
+{"id":"jester","name":"Court Jester","hi":"Works on my stage","color":10118358,"px":["......................","...vvv..........yyy...","..vvvvvv......yyyyyy..","..vv.vvvv....yyyy.yy..",".rr...vvvvvyyyyy...rr.",".rr...vvvvvyyyyy...rr.","......oooooooooo......","......oooooooooo......","......ooeooooeoo......","......oreooooero......","....oyvyvyvyvyvyvo....","....oovvvvvyyyyyoo....","......yyyyyvvvvv......","......vvvvvyyyyy......",".......v.v..y.y.......",".......r.r..r.r......."],"pal":{"v":10118358,"y":16106818,"r":15017516,"o":14251863,"e":2758418},"anim":[[46,[43,45,[[8,8,"o"],[8,13,"o"]]]],[16,[0,4,[[4,0,"rr."],[5,0,"rr."],[4,19,".rr"],[5,19,".rr"]]],[8,12,[[4,1,".rr"],[5,1,".rr"],[4,18,"rr."],[5,18,"rr."]]]]]},
+{"id":"crab","name":"Snappy Crab","hi":"Oh, snap!","color":15017516,"px":["......................","rr.rr............rr.rr","rr.rr............rr.rr","rrrrr............rrrrr",".rrr..............rrr.","..rr..rrrrrrrrrr..rr..","..rr.rrrTrrrrTrrr.rr..","..rrrrrrrrrrrrrrrrrr..","....rrooeooooeoorr....","......opeooooepo......","...rrroooooooooorrr...","..rr.rTTTTTTTTTTr.rr..","..r.rrTTTTTTTTTTrr.r..","....r.rrrrrrrrrr.r....",".......r.r..r.r.......",".......r.r..r.r......."],"pal":{"r":15017516,"T":16508608,"o":14251863,"e":2758418,"p":16752061},"anim":[[49,[46,48,[[8,8,"o"],[8,13,"o"]]]],[34,[14,17,[[1,0,".rrr."],[2,0,".rrr."],[1,17,".rrr."],[2,17,".rrr."]]],[20,23,[[1,0,".rrr."],[2,0,".rrr."],[1,17,".rrr."],[2,17,".rrr."]]]]]},
+{"id":"butterfly","name":"Blue Butterfly","hi":"A small flap","color":9428210,"px":["......................",".......k......k.......","BBB.....k....k.....BBB","BbbBB............BBbbB","BbcbbB..........BbbcbB","BbccbB..........BbccbB","BbbcbboooooooooobbcbbB",".BbbbboooooooooobbbbB.","..BBBbooeooooeoobBBB..",".BbbbbopeooooepobbbbB.","BbcboooooooooooooobcbB","BbbboooooooooooooobbbB",".BbbB.oooooooooo.BbbB.","..BB..oooooooooo..BB..",".......o.o..o.o.......",".......o.o..o.o......."],"pal":{"k":4605532,"B":2838430,"b":4161497,"c":9428210,"o":14251863,"e":2758418,"p":16752061},"anim":[[47,[44,46,[[8,8,"o"],[8,13,"o"]]]],[12,[6,12,[[2,0,"..BB."],[2,17,".BB.."],[3,0,"...bB."],[3,16,".Bb..."],[4,0,"...bbB"],[4,16,"Bbb..."],[5,0,"...bcB"],[5,16,"Bcb..."],[6,0,"...bcb"],[6,16,"bcb..."],[7,0,"...Bbb"],[7,16,"bbB..."],[8,0,"....Bb"],[8,16,"bB...."],[9,0,"...Bbb"],[9,16,"bbB..."],[10,0,"..bb"],[10,18,"bb.."],[11,0,"..bb"],[11,18,"bb.."],[12,0,"...bB"],[12,17,"Bb..."],[13,0,"...B."],[13,17,".B..."]]]]],"bob":[24,12,24]},
+{"id":"raccoon","name":"Raccoon","hi":"Digging through logs","color":12897496,"px":["......................","......................",".....ss........ss.....",".....skssssssssks.....",".....ssssssssssss.....",".....sssswSSwssss..ss.",".....wwwwwSSwwwww.ssss",".....woooooooooow.kkkk",".....wSSeSooSeSSw.ssss",".....wSSeSooSeSSw.kkkk","....oosssokkosssoossss","....oossssssssssookkk.","......ssWWWWWWss.ssss.","......ssWWWWWWssssss..",".......o.o..o.o.......",".......k.k..k.k......."],"pal":{"s":9411504,"k":4605532,"w":16185082,"S":6253184,"o":14251863,"e":2758418,"W":12897496},"anim":[[43,[40,42,[[8,8,"S"],[8,13,"S"]]]],[30,[15,30,[[5,17,".ss.."],[6,17,"ssss."],[7,17,"kkkk."],[8,17,"ssss."],[9,17,".kkkk"]]]]]},
+{"id":"mushroom","name":"Red Mushroom","hi":"A fun guy","color":15017516,"px":["........rrrrrr........","......rrrwwrrrrr......","....rrrrrwwrrrrwwr....","...rwwrrrrrrrrrwwrr...","..rrwwrrrrwwrrrrrrrr..","..rrrrrrrrwwrrrrwwrr..","..RRRRRRRRRRRRRRRRRR..","....TTTTTTTTTTTTTT....","......ooeooooeoo......","......opeooooepo......","....oooooooooooooo....","....oooooooooooooo....","......oooooooooo..rrr.","......oooooooooo.rrwrr",".......o.o..o.o...TT..",".......o.o..o.o...TT.."],"pal":{"r":15017516,"w":16185082,"R":10689060,"T":16508608,"o":14251863,"e":2758418,"p":16752061},"anim":[[46,[43,45,[[8,8,"o"],[8,13,"o"]]]],[36,[0,12,[[9,2,"T"],[11,19,"T"]]],[12,24,[[10,1,"T"],[10,20,"T"]]],[24,36,[[12,2,"T"],[8,19,"T"]]]]]},
+{"id":"bug-hunter","name":"Bug Hunter","hi":"Gotta catch them all","color":9426539,"px":["......................","...................nn.","........tttttt....nW.n",".......tttttttt...n.Wn",".......nnnnnnnn...nW.n","....tttttttttttttt.nn.","......oooooooooo...n..","......oooooooooo...n..","......ooeooooeoo...n..","......opeooooepo...n..","....oottttoottttooon..","....oottttNNttttoo.n..","......tttttttttt...n..","......NNNNNNNNNN......",".......o.o..o.o.......",".......n.n..n.n......."],"pal":{"n":9067058,"t":14726268,"W":12897496,"o":14251863,"e":2758418,"p":16752061,"N":6044192,"c":9428210,"l":9426539,"k":4605532},"anim":[[47,[44,46,[[8,8,"o"],[8,13,"o"]]]],[32,[0,4,[[6,0,"c.c"],[7,0,"lkl"]]],[4,8,[[5,1,"c.c"],[6,1,"lkl"]]],[8,12,[[3,1,"c.c"],[4,1,"lkl"]]],[12,16,[[2,2,"c.c"],[3,2,"lkl"]]],[16,20,[[3,1,"ccc"],[4,1,"lkl"]]],[20,24,[[4,0,"c.c"],[5,0,"lkl"]]],[24,28,[[6,0,"ccc"],[7,0,"lkl"]]],[28,32,[[7,0,"c.c"],[8,0,"lkl"]]]]]},
+{"id":"retro-pc","name":"Retro Computer","hi":"READY.","color":9426539,"px":["......................","...TTTTTTTTTTTTTTTT...","...TzzzzzzzzzzzzzzT...","...TzzzzzzzzzzzzzzT...","...TzzzzzzzzzzzzzzT...","...TzzzzzzzzzzzzzzT...","...TzzoooooooooozzT...","...TzzoooooooooozzT...","...TzzooeooooeoozzT...","...TzzopeooooepozzT...","...TooooooooooooooT...","...TTTTTTTTTTTTTTTT...","...TTTTTTTTTTrTTlTT...","....tttttttttttttt....",".......o.o..o.o.......",".......o.o..o.o......."],"pal":{"T":16508608,"z":2894908,"o":14251863,"e":2758418,"p":16752061,"r":15017516,"l":9426539,"t":14726268,"c":9428210},"anim":[[43,[40,42,[[8,8,"o"],[8,13,"o"]]]],[60,[0,60,[[2,5,"lll"]]],[8,60,[[2,9,"llll"]]],[18,60,[[4,5,"ll"]]],[28,60,[[4,8,"lllll"]]],[40,60,[[4,14,"c"]]]]]},
+{"id":"skater","name":"Skater","hi":"Rolling release","color":10118358,"px":["......................",".......vvvvvvvv.......","......vvvvvvvvvv......","...VVVvvvvvwwvvv......","......oooooooooo......","......oooooooooo......","......ooeooooeoo......","......opeooooepo......","....llllllllllllll....","....oollllwwlllloo....","......llllllllll......","......bbbbbbbbbb......",".......b.b..b.b.......",".m.....w.w..w.w.....m.","..mmmmmmmmmmmmmmmmmm..","....yy..........yy...."],"pal":{"v":10118358,"V":6964646,"w":16185082,"o":14251863,"e":2758418,"p":16752061,"l":9426539,"b":4161497,"m":15755944,"y":16106818,"Y":12880420,"S":6253184},"anim":[[41,[38,40,[[6,8,"o"],[6,13,"o"]]]],[6,[3,6,[[15,4,"Yy"],[15,16,"Yy"]]]],[18,[0,6,[[8,0,"S"],[11,1,"SS"]]],[6,12,[[9,1,"SS"],[12,0,"SS"]]]]],"bob":[36,26,31]},
+{"id":"magician","name":"Magician","hi":"Now you see it","color":15017516,"px":["......................","......................","......................",".......kkkkkkkk.......",".......kkkkkkkk.......",".......rrrrrrrr.......",".....kkkkkkkkkkkk.....","......oooooooooo......","......ooeooooeoo....w.","......opeooooepo...k..","....kkkkrrRRrrkkkkk...","....ookkwwrrwwkkoo....","......kkwwwwwwkk......","......kkkkkkkkkk......",".......o.o..o.o.......",".......k.k..k.k......."],"pal":{"k":4605532,"r":15017516,"o":14251863,"e":2758418,"w":16185082,"p":16752061,"R":10689060,"y":16106818},"anim":[[43,[40,42,[[8,8,"o"],[8,13,"o"]]]],[60,[22,25,[[2,9,"w..w"]]],[25,28,[[1,9,"w..w"],[2,9,"w..w"]]],[28,50,[[0,9,"w..w"],[1,9,"wwww"],[2,9,"ewwe"]]],[36,38,[[2,9,"wwww"]]],[50,53,[[1,9,"w..w"],[2,9,"w..w"]]],[53,56,[[2,9,"w..w"]]]],[15,[0,5,[[7,20,"y"],[6,21,"y"]]],[5,10,[[7,21,"y"],[6,19,"y"]]],[10,15,[[8,21,"y"],[5,20,"y"]]]]]},
+{"id":"barista","name":"Barista","hi":"Freshly brewed code","color":9426539,"px":["......................","......................",".......gggggggg.......","......ggggwwgggg......","......ggggwwgggg......","......GGGGGGGGGGGG....","......oooooooooo...kk.","......oooooooooo..kkkk","......ooeooooeoo..wwww","......opeooooepo..nnnn","....oowgwwwwwwgwoonwwn","....oowggggggggwoonnnn","......wggwwwwggw..wwww","......wgggwwgggw...ww.",".......k.k..k.k.......",".......w.w..w.w......."],"pal":{"g":3120727,"w":16185082,"G":2060098,"o":14251863,"k":4605532,"e":2758418,"p":16752061,"n":9067058,"W":12897496,"S":6253184},"anim":[[49,[46,48,[[8,8,"o"],[8,13,"o"]]]],[24,[0,8,[[5,19,"W"],[4,20,"W"],[3,19,"W"]]],[8,16,[[5,20,"W"],[4,19,"W"],[2,20,"S"]]],[16,24,[[4,19,"W"],[3,20,"W"],[1,19,"S"]]]]]},
+{"id":"gym","name":"Gym Rat","hi":"Do you even lint?","color":15017516,"px":["......................","......................","......................","......................","......................","......................","......oooooooooo......","......rrrrrrrrrrrr....",".bb...ooeooooeoo.r.bb.","kbb...opeooooepo...bbk","kbb.oooowoooowoooo.bbk","kbbsoossssssssssoosbbk","kbb...wwwwwwwwww...bbk",".bb...kkkkkkkkkk...bb.",".......o.o..o.o.......",".......w.w..w.w......."],"pal":{"o":14251863,"r":15017516,"b":4161497,"e":2758418,"k":4605532,"p":16752061,"w":16185082,"s":9411504,"c":9428210},"anim":[[48,[45,47,[[8,8,"o"],[8,13,"o"]]]],[30,[12,24,[[7,0,".bb...rrrrrrrrrrrr.bb."],[8,0,"kbb...oooooooooo.r.bbk"],[9,0,"kbb...oeeooooeeo...bbk"],[10,0,"kbbsoossssssssssoosbbk"],[11,0,"kbb.oooowoooowoooo.bbk"],[12,0,".bb...wwwwwwwwww...bb."],[13,0,"......kkkkkkkkkk......"]]],[15,19,[[5,17,"c"]]],[19,24,[[4,18,"c"],[5,4,"c"]]]]]},
+{"id":"farmer","name":"Farmer","hi":"Growing side projects","color":16106818,"px":["......................","......................",".......yyyyyyyy.......",".......yyyyyyyy.......",".......rrrrrrrr.......","..yyyyyyyyyyyyyyyyyy..","......oooooooooo.s.s.s","......oooooooooo.sssss","......ooeooooeoo...n..","......opeooooepo...n..","....rrrbrrrrrrbrrron..","....oorbbbbbbbbroo.n..","......bbybbbbybb...n..","l.l...bbbbbbbbbb...n..",".l.....b.b..b.b....n..","hhh....n.n..n.n......."],"pal":{"y":16106818,"r":15017516,"o":14251863,"s":9411504,"e":2758418,"n":9067058,"p":16752061,"b":4161497,"l":9426539,"h":16747050},"anim":[[50,[47,49,[[8,8,"o"],[8,13,"o"]]]],[40,[18,34,[[12,0,"l.l"],[13,0,".l."],[14,0,"hhh"],[15,0,".h."]]]]]},
+{"id":"batter","name":"Slugger","hi":"Out of the park","color":4161497,"px":["......................","...................tt.","...................tt.",".......bbbbbbbb....tt.","......bbbbwwbbbb...tt.","...BBBbbbbbbbbbb...tt.","......oooooooooo...tt.","......oooooooooo...tt.","......ooeooooeoo...tt.","......opeooooepo...nn.","....wwwwwwwwwwwwwwonn.","....oowwbbwwbwwwoooNN.","......wwwbwwbwww......","......BBBBBBBBBB......",".......w.w..w.w.......",".......b.b..b.b......."],"pal":{"t":14726268,"b":4161497,"w":16185082,"B":2838430,"o":14251863,"e":2758418,"p":16752061,"n":9067058,"N":6044192,"y":16106818},"anim":[[48,[45,47,[[8,8,"o"],[8,13,"o"]]]],[40,[14,17,[[9,0,"ww"]]],[17,20,[[9,1,"ww"]]],[20,24,[[1,19,".."],[2,19,".."],[3,19,".."],[4,19,".."],[5,19,".."],[6,19,".."],[7,19,".."],[8,19,".."],[9,19,".."],[10,18,"o..."],[11,16,"oo..."],[10,0,"tttt"],[11,0,"tttnoo"],[8,1,"y"],[8,3,"y"],[7,2,"y"]]],[24,27,[[5,1,"ww"]]],[27,30,[[2,3,"ww"]]],[30,33,[[0,6,"ww"]]]]]},
 ]
 const PLAIN = {"id":"clawd","name":"Original Clawd","hi":"Hi there!","color":14251863,"px":["......................","......................","......................","......................","......................","......................","......oooooooooo......","......oooooooooo......","......ooeooooeoo......","......ooeooooeoo......","....oooooooooooooo....","....oooooooooooooo....","......oooooooooo......","......oooooooooo......",".......o.o..o.o.......",".......o.o..o.o......."],"pal":{"o":14251863,"e":2758418}}
 const CORE = document.getElementById('core').textContent
@@ -1054,15 +1298,18 @@ let hi = typeof saved.hi === 'string' ? saved.hi : art.hi
 const asked = new URLSearchParams(location.search).get('lang')
 let lang = [asked, saved.lang].find(l => Object.hasOwn(LANGS, l || '')) || 'en'
 const t = k => TEXT[lang][k]
-const LW = 100 // widest the mod draws
+const LW = 150 // widest the mod draws
+const MAX_UP = 6
+const trim = ([x, up]) => [Math.max(0, Math.min(LW - ART_W, x)), Math.max(-1, Math.min(MAX_UP, up))]
+let spot = Array.isArray(saved.spot) && saved.spot.length === 2 && saved.spot.every(Number.isInteger) ? trim(saved.spot) : SPOT
 const WIN_W = 1699, WIN_H = 820, LEFT = 11, TOP = 77 // window size, and where the start screen sits
 const live = (() => {
   const c = $id('live'); c.width = WIN_W; c.height = WIN_H
   return c.getContext('2d')
 })()
-let scene
+let scene, at = layout(widest(spot), spot, 0)
 
-// The parts that never move: tab, window buttons, input line
+// The parts around it: tab, window buttons, input line
 function drawWindow(cx) {
   const line = (...p) => { cx.beginPath(); p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke() }
   cx.fillStyle = '#2d2d2d'; cx.fillRect(0, 0, WIN_W, 44)
@@ -1079,38 +1326,41 @@ function drawWindow(cx) {
   line([399, 20], [413, 20]); line([406, 13], [406, 27]); line([447, 17], [452, 22], [457, 17])
   cx.strokeStyle = '#555'; line([431, 4], [431, 38])
   cx.strokeStyle = '#a0a0a0'; line([1549, 14], [1563, 14]); cx.strokeRect(1619, 8, 13, 13); line([1687, 8], [1699, 20]); line([1687, 20], [1699, 8])
-  cx.fillStyle = '#5a5a5a'; cx.fillRect(11, 287, 3, 21)
+  const low = TOP + at.h * CH // where the start screen ends
+  cx.fillStyle = '#5a5a5a'; cx.fillRect(11, low + 21, 3, 21)
   cx.font = `18.7px ${MONO}`; cx.fillStyle = '#a8a8a8'
-  cx.fillText('Using Opus 5.6 (from .claude\\settings.json) · /model', 33, 299)
+  cx.fillText('Using Opus 5.6 (from .claude\\settings.json) · /model', 33, low + 33)
   cx.textAlign = 'right'; cx.fillText('● high · /effort', 1660, 782); cx.textAlign = 'left'
   cx.fillStyle = '#8a8a8a'; cx.fillRect(11, 801, 1672, 1.5)
   cx.fillStyle = '#ccc'; cx.fillText('>', 11, 822); cx.fillStyle = '#6a6a6a'; cx.fillText('Try "edit <filepath> to..."', 33, 822)
 }
-function drawLive() {
-  drawWindow(live)
+function drawLive(hold) {
   const font = `18.7px ${MONO}`, bold = '700 ' + font
   const lines = [['Claude Code', ' v2.1.351'], ['', 'Opus 5.6 with high effort · Claude Pro'], ['', '~\\projects'], [hi, '']]
   const widths = lines.map(([a, b]) => { live.font = bold; const n = live.measureText(a).width; live.font = font; return n + live.measureText(b).width })
-  const end = 26 + Math.ceil(Math.max(...widths) / CW) + 2
+  Object.assign(at, layout(widest(spot), spot, Math.ceil(Math.max(...widths) / CW) + 2))
+  drawWindow(live)
+  const { tx, tw, ty } = at
   // Leave the text area empty, exactly as the mod does
-  const g = scene().map((row, y) => y >= 2 && y < 6 ? row.map((c, x) => x >= 26 && x < end ? [' ', DEF, DEF] : c) : row)
+  const g = scene(hold === true).map((row, y) => y >= ty && y < ty + 4 ? row.map((c, x) => x >= tx && x < tx + tw ? [' ', DEF, DEF] : c) : row)
   live.save(); live.translate(LEFT, TOP)
   paint(live, g)
   live.textAlign = 'left'; live.textBaseline = 'middle'
+  live.beginPath(); live.rect(tx * CW, 0, tw * CW, at.h * CH); live.clip()
   lines.forEach(([a, b], i) => {
-    const y = (2 + i) * CH + CH / 2 + 1
-    live.font = bold; live.fillStyle = i === 3 ? css(art.color) : '#f2f2f2'; live.fillText(a, 26 * CW, y)
+    const y = (ty + i) * CH + CH / 2 + 1
+    live.font = bold; live.fillStyle = i === 3 ? css(art.color) : '#f2f2f2'; live.fillText(a, tx * CW, y)
     const n = live.measureText(a).width
-    live.font = font; live.fillStyle = '#a8a8a8'; live.fillText(b, 26 * CW + n, y)
+    live.font = font; live.fillStyle = '#a8a8a8'; live.fillText(b, tx * CW + n, y)
   })
   live.restore()
 }
 // The chosen look
-const prompt = () => promptText(art, bg, hi, CORE, lang)
+const prompt = () => promptText(art, bg, hi, CORE, spot, lang)
 let copied = null // the last prompt copied
 let pressed = null, pressedTimer // the prompt just copied with the button, shown on it for a moment
 let note = 'first' // 'first', 'blocked', or null for copied / not copied yet
-function save() { try { localStorage.setItem('claude-cli-closet', JSON.stringify({ art: art.id, bg: bg.id, hi, tab, lang })) } catch {} }
+function save() { try { localStorage.setItem('claude-cli-closet', JSON.stringify({ art: art.id, bg: bg.id, hi, spot, tab, lang })) } catch {} }
 function say(why = null) {
   note = why
   const done = copied === prompt()
@@ -1120,8 +1370,24 @@ function say(why = null) {
   $id('now').replaceChildren(b, document.createElement('br'), ...(note ? [t(note)] : done ? [before, cmd, after] : [t('fresh')]))
   for (const b of [$id('copy'), $id('copy2')]) { const on = pressed === prompt(); b.textContent = on ? t('done') : t('copy'); b.classList.toggle('done', on) }
 }
+const stage = () => { at = layout(widest(spot), spot, 0); scene = makeScene(widest(spot), at.h, bg.src, art.px, art.pal, at, art.anim, art.bob) }
+// The reset button and the handle over the character
+function showSpot() {
+  $id('spot0').disabled = !moved(spot)
+  const pc = (n, all) => n / all * 100 + '%'
+  Object.assign($id('grip').style, { left: pc(LEFT + at.ax * CW, WIN_W), top: pc(TOP + at.ay * CH, WIN_H), width: pc(ART_W * CW, WIN_W), height: pc(ART_H * CH, WIN_H) })
+}
+function place(next) {
+  next = trim(next)
+  if (next.every((v, i) => v === spot[i])) return
+  const h = at.h, w = widest(spot)
+  spot = next
+  Object.assign(at, layout(widest(spot), spot, 0))
+  if (at.h !== h || widest(spot) !== w) stage() // the start screen changed size
+  showSpot(); save(); say(); drawLive(true)
+}
 function refresh() {
-  scene = makeScene(LW, 9, bg.src, art.px, art.pal, 2, art.anim, art.bob)
+  stage(); showSpot()
   if ($id('hi').value !== hi) $id('hi').value = hi
   $id('hi0').hidden = hi === art.hi
   $id('wornArt').textContent = nameOf(art, lang); $id('wornBg').textContent = nameOf(bg, lang)
@@ -1187,12 +1453,13 @@ const view = (w, start) => c => {
   return () => { frame ??= start(); cx.clearRect(0, 0, w * CW, 9 * CH); paint(cx, frame()) }
 }
 ARTS.concat(PLAIN).forEach(x => document.querySelector('#arts .grid').append(tile({ art: x }, sprite(x))))
-BACKGROUNDS.slice(1).concat(BACKGROUNDS[0]).forEach(x => document.querySelector('#bgs .grid').append(tile({ bg: x }, view(46, () => makeScene(46, 9, x.src, [], {}, 0)))))
-const SETS = [['santa', 'xmas-village'], ['snow-classic', 'snow-cabin'], ['shark', 'coral'], ['astronaut', 'saturn'], ['dino', 'dino-land'], ['fox', 'camp'], ['cactus', 'desert'], ['witch', 'bats']]
+BACKGROUNDS.slice(1).concat(BACKGROUNDS[0]).forEach(x => document.querySelector('#bgs .grid').append(tile({ bg: x }, view(46, () => makeScene(46, 9, x.src, [], {}, { ax: 0, ay: 0 })))))
+const SETS = [['santa', 'xmas-village'], ['snow-classic', 'snow-cabin'], ['shark', 'coral'], ['astronaut', 'saturn'], ['dino', 'dino-land'], ['fox', 'camp'], ['cactus', 'desert'], ['witch', 'bats'],
+  ['farmer', 'windmill'], ['skater', 'platformer'], ['wizard', 'library'], ['crab', 'sunset'], ['viking', 'lighthouse'], ['samurai', 'petals'], ['ufo', 'black-hole'], ['retro-pc', 'matrix']]
 for (const [a, b] of SETS) {
   const x = { art: ARTS.find(v => v.id === a), bg: BACKGROUNDS.find(v => v.id === b) }
   // Drawn at full width, then the text area is cut out so character and scenery sit together
-  $id('sets').append(tile(x, view(60, () => { const f = makeScene(LW, 9, x.bg.src, x.art.px, x.art.pal, 2, x.art.anim, x.art.bob); return () => f().map(r => [...r.slice(0, 26), ...r.slice(-34)]) })))
+  $id('sets').append(tile(x, view(60, () => { const f = makeScene(100, 9, x.bg.src, x.art.px, x.art.pal, layout(100, SPOT, 0), x.art.anim, x.art.bob); return () => f().map(r => [...r.slice(0, 26), ...r.slice(-34)]) })))
 }
 // Arrow keys browse (without copying)
 document.querySelectorAll('.rack .grid').forEach(g => g.addEventListener('keydown', e => {
@@ -1228,6 +1495,31 @@ const greet = v => { hi = v; if ($id('hi').value !== hi) $id('hi').value = hi; $
 $id('hi').oninput = e => greet(e.target.value)
 $id('hi0').onclick = () => { greet(art.hi); $id('hi').focus() }
 
+// Position
+const STEP = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] }
+const nudge = k => place([spot[0] + STEP[k][0], spot[1] + STEP[k][1]])
+document.querySelectorAll('#moves button').forEach(b => {
+  let timer
+  const stop = () => { clearTimeout(timer); clearInterval(timer) }
+  // Keeps moving while held down
+  b.onpointerdown = e => { if (e.button) return; stop(); timer = setTimeout(() => { timer = setInterval(() => nudge(b.dataset.move), 60) }, 350) }
+  b.onpointerup = b.onpointerleave = b.onpointercancel = stop
+  b.onclick = () => nudge(b.dataset.move)
+})
+$id('spot0').onclick = () => place(SPOT)
+let drag = null
+$id('grip').onpointerdown = e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, from: spot }; $id('grip').setPointerCapture(e.pointerId); $id('grip').classList.add('on') }
+$id('grip').onpointermove = e => {
+  if (!drag) return
+  const k = $id('live').clientWidth / WIN_W
+  place([drag.from[0] + Math.round((e.clientX - drag.x) / k / CW), drag.from[1] - Math.round((e.clientY - drag.y) / k / CH)])
+}
+$id('grip').onpointerup = $id('grip').onpointercancel = () => { drag = null; $id('grip').classList.remove('on') }
+$id('grip').onkeydown = e => {
+  const k = e.key.replace('Arrow', '').toLowerCase()
+  if (STEP[k]) { e.preventDefault(); nudge(k) }
+}
+
 const size = () => document.documentElement.style.setProperty('--stage-h', $id('stage').offsetHeight + 'px')
 new ResizeObserver(size).observe($id('stage')); size()
 
@@ -1237,6 +1529,7 @@ function setLang(next) {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t) })
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)))
+  $id('grip').title = t('drag')
   document.querySelectorAll('.tile').forEach(e => { e.lastChild.textContent = Object.values(e.item).map(x => nameOf(x, lang)).join(' + ') })
   document.querySelectorAll('#menu button').forEach(e => e.setAttribute('aria-checked', e.dataset.lang === lang))
   const n = note; refresh(); say(n)
@@ -1257,7 +1550,7 @@ $id('menu').onkeydown = e => {
 addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #gear')) menu(false) })
 
 setLang(lang); showTab(tab)
-document.fonts?.ready.then(drawLive)
+document.fonts?.ready.then(() => drawLive(true))
 if (!still) setInterval(() => {
   if (document.hidden) return
   drawLive()
