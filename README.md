@@ -10,7 +10,7 @@
 
 1. Pick a character and a background, or one of the sixteen ready-made looks. The preview moves just like your terminal will.
 2. Drag the character in the preview if you want it somewhere else. One button puts it back.
-3. Press **Copy prompt**.
+3. The prompt is copied as you pick. After moving the character or changing the greeting, press **Copy prompt**.
 4. Paste it into Claude Code. Claude saves the mod and installs it for you.
 5. Type `/reload-plugins`.
 
@@ -20,7 +20,7 @@
 
 | | |
 |---|---|
-| **48 characters** | Santa, Shark Hood, Dino Pajamas, Astronaut, Samurai, Viking, Barista, Gym Rat, Bug Hunter and more. They blink, sway and float. |
+| **50 characters** | Santa, Shark Hood, Dino Pajamas, Astronaut, Samurai, Viking, Barista, Gym Rat, Bug Hunter and more. They blink, sway and float. |
 | **28 backgrounds** | Christmas Village, Coral Reef, Saturn Walk, Age of Dinosaurs, Enchanted Library, Event Horizon, Code Rain and more. |
 | **Your own spot** | Move the character left, right, up or down. The place goes into the prompt. |
 | **Your own greeting** | Each character has a line of its own, or type yours. |
